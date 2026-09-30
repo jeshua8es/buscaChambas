@@ -32,9 +32,10 @@
    - Configurable por env var `MINILOAN_FRESH_HOURS` (default 8).
 
 ## Objetivo
-Sistema con dos frentes independientes para desarrollo web/full-stack: vacantes de empleo remoto
-con postulación asistida y proyectos freelance. Ambos priorizan oportunidades de calidad y afinidad
-con contratación de talento LatAm/Colombia.
+Sistema con tres canales para desarrollo web/full-stack y marketing digital: vacantes de empleo
+remoto con postulación asistida, proyectos freelance, y un canal Marketing (e-commerce +
+marketing digital) con ventana ampliada. Todos priorizan oportunidades de calidad y afinidad con
+contratación de talento LatAm/Colombia.
 
 ## Fase 1: Agregador + Índice de Afinidad LatAm (implementada)
 1. Los conectores (`connectors/`) traen ofertas normalizadas (`Job`) desde cada fuente.
@@ -70,6 +71,13 @@ web/full-stack, frontend, backend y WordPress/e-commerce. Genera
 `reports/freelance_YYYY-MM-DD.html`; cada fila completa queda en verde, amarillo o rojo según
 afinidad técnica, competencia y presupuesto. Este frente no se mezcla con las vacantes de empleo
 ni ejecuta propuestas automáticas.
+
+## Frente 3: Canal Marketing (e-commerce + marketing digital)
+Canal propio en el reporte unificado (color cian) que mezcla empleo formal y freelance de marketing
+digital y e-commerce (Shopify/WordPress/WooCommerce + SEO, SEM, PPC, Google/Facebook Ads, content,
+social media, email, growth, branding...). Se alimenta con una segunda pasada de ventana ampliada
+(`MARKETING_WINDOW_HOURS`, 72h por defecto) para que aparezcan muchas más vacantes que las de un
+día exacto. Ver `run_daily.py` (`fetch_marketing_jobs`) y `scoring.py` (`is_marketing_niche`).
 
 ### Fuentes explícitamente excluidas de automatización
 - **LinkedIn, Indeed, Computrabajo**: scraping directo viola ToS (riesgo de bloqueo de cuenta/IP).

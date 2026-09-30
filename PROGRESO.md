@@ -1,5 +1,44 @@
 # Bitácora de avances
 
+## 2026-09-29 (sesión 9: canal Marketing multi-fuente + autofill robusto) — CERRADA
+
+**Requerimiento 1:** el canal Marketing solo mostraba la fuente Freelancer; se pidió ampliar las
+fuentes, sumar empleo formal de marketing y flexibilizar la ventana de 24h.
+
+**Implementado (marketing):**
+- `scoring.py`: `MARKETING_NICHE_KEYWORDS` + `is_marketing_niche()` (e-commerce Shopify/WordPress/
+  WooCommerce + marketing digital: SEO, SEM, PPC, Google/Facebook Ads, content, social media, email,
+  growth, branding, copywriting, CRM...). `is_ecommerce_niche()` se conserva para el pipeline web dev.
+- `run_daily.py`: `MARKETING_WINDOW_HOURS` (default 72h, configurable con
+  `MINILOAN_MARKETING_WINDOW_HOURS`) + `fetch_marketing_jobs()`: segunda pasada con ventana amplia
+  que capta empleo formal + freelance de marketing sin duplicar las vacantes web dev ya recogidas.
+  Filas "Marketing (empleo formal)" / "Marketing (freelance)".
+- Conectores con keywords/categorías de marketing: `freelancer.py`, `linkedin.py`, `torre.py`,
+  `remotive.py` (categoría `marketing`) y `getonbrd.py` (categoría `marketing`).
+- Verificado: de unas pocas filas de Freelancer a **277 filas de Marketing** en el reporte.
+
+**Requerimiento 2:** el botón "Autorrellenar" se quedaba en `about:blank` (Freelancer.com) y luego
+abría DOS ventanas de Chromium (ATS Ashby) y se detenía.
+
+**Causa raíz (autofill):**
+- Freelancer.com usa Cloudflare: Playwright entraba en bucle infinito en `about:blank` y dejaba el
+  perfil de navegador bloqueado (`SingletonLock`).
+- Con el perfil bloqueado, el lanzamiento principal (`chrome_profile_pw`) abría una ventana y
+  fallaba; el fallback (Chrome del sistema, `chrome_profile`) abría una SEGUNDA ventana.
+
+**Correcciones (autofill):**
+- `report.py`: añadidos `freelancer.com`, `freelancermap.com`, `peopleperhour.com` y `truelancer.com`
+  a `_ANTIBOT_DOMAINS` -> esas fuentes abren en el navegador normal del usuario.
+- `fase2_autofill/autofill.py`: salvaguarda `about:blank` (cierra con aviso si no navega) y
+  `_clear_stale_locks()` (borra `Singleton*` antes de cada lanzamiento).
+- Limpieza operativa: procesos colgados terminados y perfiles `chrome_profile` / `chrome_profile_pw`
+  borrados (se recrean limpios).
+
+**Verificado:** `py_compile` OK; Playwright navega (`200 Example Domain`); reporte con 277 filas de
+Marketing; filas de Freelancer muestran "Autofill ↗" (abren en navegador).
+
+---
+
 ## 2026-09-19 (sesión 8: sugerencias personalizadas de Torre.ai) — CERRADA
 
 **Requerimiento:** Torre.ai envía sugerencias personalizadas para postularse a buenos cargos;

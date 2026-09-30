@@ -24,8 +24,12 @@ cambia `("127.0.0.1", 8765)` por `("0.0.0.0", 8765)` y entra desde el móvil a
 - **Empleo formal**: RemoteOK, GetOnBoard, Himalayas, Jobicy, Arbeitnow, We Work Remotely, Remotive,
   AI Dev Board, Torre, Working Nomads, NoDesk, Jobspresso y **ATS públicos (Greenhouse/Lever/Ashby)**
   vía `ats_companies.yaml`.
-- **Freelance**: Freelancer.com (con 10 búsquedas por palabra clave), Workana, PeoplePerHour,
-  Truelancer, Freelancermap y Remotive.
+- **Freelance**: Freelancer.com (búsquedas por palabra clave, web dev + marketing), Workana,
+  PeoplePerHour, Truelancer, Freelancermap y Remotive.
+- **Marketing** (canal propio en el reporte, color cian): e-commerce (Shopify/WordPress/WooCommerce)
+  y marketing digital (SEO, SEM, PPC, Google/Facebook Ads, content, social media, email, growth,
+  branding...), desde empleo formal + freelance. Usa una ventana ampliada (72h por defecto,
+  configurable con la variable de entorno `MINILOAN_MARKETING_WINDOW_HOURS`).
 
 ### Renovar fuentes pegando una lista (añade solo las nuevas)
 
@@ -167,3 +171,8 @@ se conserva si también está abierta a Colombia, Latinoamérica o globalmente.
 - La extensión no llena un campo: completa la respuesta manualmente; si es recurrente, agrega un
   valor explícito al perfil y adapta la regla de campo.
 - Workana muestra `403`: es una protección externa; el reporte freelance continúa con Freelancer.com.
+- El botón "Autorrellenar" abre dos ventanas o se queda en `about:blank`: son perfiles de navegador
+  bloqueados por un autofill previo colgado. Cierra las ventanas de Chrome de `chrome_profile` /
+  `chrome_profile_pw`, borra esas carpetas y reintenta. Las fuentes freelance (Freelancer.com,
+  Freelancermap, PeoplePerHour, Truelancer) abren directo en tu navegador normal (no Playwright)
+  por su verificación anti-bot.
