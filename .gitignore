@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Perfiles de navegador (Playwright / Chrome) — recreados en cada autofill
+fase2_autofill/chrome_profile/
+fase2_autofill/chrome_profile_pw/
+
+# Datos personales del usuario (autofill)
+fase2_autofill/profile_data.json
+
+# Bases de datos y cache en runtime
+*.db
+reports/
+*.log
+
+# Scripts temporales de diagnostico/refactor
+_diag_*.py
+_test_*.py
+_rewrite_*.py
+_validate_full.txt
+

@@ -1,0 +1,4 @@
+# Pega aqui las URLs de las oportunidades/sugerencias que Torre.ai te envia.
+# Una URL por linea. Se ignoran las lineas que empiezan con # y las vacias.
+# Formas aceptadas: /jobs/{id}  /post/{id}-{slug}  /oportunidad/{slug}
+# https://torre.ai/jobs/2W1y6pDW

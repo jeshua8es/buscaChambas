@@ -1,0 +1,167 @@
+"""Generates a standalone HTML report of scored jobs, verifying links before including them."""
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from urllib.parse import quote
+
+import httpx
+from jinja2 import Environment, FileSystemLoader
+
+from connectors.jobicy import resolve_jobicy_url
+from db import application_key, completed_application_count, completed_application_keys
+from platform_directory import report_platforms
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "company_history.db")
+
+_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+)
+
+# Algunos sitios (p.ej. Jobicy) bloquean requests no-navegador con 403/429 por proteccion
+# anti-bot. Tratamos esos codigos como "no verificable" en vez de "muerto".
+_INCONCLUSIVE_STATUS_CODES = {401, 403, 429}
+_GETONBRD_CLOSED_MARKERS = (
+    "closed job",
+    "no longer accepting applications",
+    "empleo cerrado",
+    "ya no acepta postulaciones",
+)
+# Paginas de challenge anti-bot (Cloudflare et al.). NO son "link muerto": la oferta sigue
+# siendo valida, solo abre en una verificacion. Las conservamos para que el proceso avance.
+_BOT_CHALLENGE_MARKERS = (
+    "just a moment",
+    "verifying you are human",
+    "verify you are human",
+    "checking your browser",
+    "no soy un robot",
+    "no soy robot",
+    "cf-challenge",
+    "cf_chl",
+    "challenge-platform",
+    "attention required",
+    "enable javascript and cookies to continue",
+)
+# Fuentes que protegen TODO el sitio con Cloudflare (challenge continuo): el autofill con
+# Playwright NO puede pasar su captcha. Para esas, el boton "Autorrellenar" abre la oferta en
+# el navegador NORMAL del usuario (que si pasa el captcha) en vez de lanzar Playwright.
+_ANTIBOT_DOMAINS = (
+    "jobicy.com",
+    "himalayas.app",
+    "workana.com",
+    "linkedin.com",
+    "torre.ai",
+    # Plataformas freelance con Cloudflare challenge continuo: Playwright se queda
+    # en about:blank dentro del bucle de autofill y deja el proceso colgado (y el
+    # perfil bloqueado). Se abren en el navegador normal del usuario, que sí pasa.
+    "freelancer.com",
+    "freelancermap.com",
+    "peopleperhour.com",
+    "truelancer.com",
+)
+
+
+def verify_link(url: str, timeout: float = 8.0) -> bool:
+    try:
+        response = httpx.get(
+            url,
+            timeout=timeout,
+            follow_redirects=True,
+            headers={"User-Agent": _USER_AGENT},
+        )
+        if response.status_code in _INCONCLUSIVE_STATUS_CODES:
+            return True
+        if 200 <= response.status_code <= 299:
+            page_text = response.text.lower()
+            if any(marker in page_text for marker in _BOT_CHALLENGE_MARKERS):
+                return True
+            if "getonbrd.com/" in url.lower():
+                return not any(marker in page_text for marker in _GETONBRD_CLOSED_MARKERS)
+            return True
+        if response.status_code in {503, 520, 521, 526}:
+            return True
+        return False
+    except Exception:
+        return False
+
+
+def generate_report(
+    scored_jobs: list,
+    output_dir: str = ".",
+    note=None,
+    verify_links: bool = True,
+) -> str:
+    autofill_script = os.path.join(BASE_DIR, "fase2_autofill", "autofill.py")
+    completed_keys = completed_application_keys(DB_PATH)
+    pending_jobs = [
+        item for item in scored_jobs
+        if application_key(item.get("company", ""), item.get("title", "")) not in completed_keys
+    ]
+
+    # verify_links=False es para desarrollo/pruebas de UI: evita HTTP a cada oferta.
+    if verify_links:
+        with ThreadPoolExecutor(max_workers=12) as executor:
+            link_statuses = list(executor.map(verify_link, (item["apply_url"] for item in pending_jobs)))
+    else:
+        link_statuses = [True] * len(pending_jobs)
+
+    jobs = []
+    for item, link_is_valid in zip(pending_jobs, link_statuses):
+        job = dict(item)
+        job["apply_url"] = resolve_jobicy_url(job["apply_url"])
+        job["application_key"] = application_key(job.get("company", ""), job.get("title", ""))
+        posted_at = job.get("posted_at")
+        if isinstance(posted_at, datetime):
+            job["posted_at"] = posted_at.strftime("%Y-%m-%d %H:%M")
+        if verify_links and not link_is_valid:
+            continue
+        escaped_url = job["apply_url"].replace('"', '\\"')
+        job["autofill_command"] = f'python "{autofill_script}" "{escaped_url}"'
+        job["autofill_url"] = f"/autofill?url={quote(job['apply_url'], safe='')}"
+        apply_url_lower = job["apply_url"].lower()
+        job["opens_in_browser"] = any(domain in apply_url_lower for domain in _ANTIBOT_DOMAINS)
+        jobs.append(job)
+
+    # Respetar el orden de run_daily (clave 'order'); si no viene, ordenar por score.
+    if any("order" in item for item in pending_jobs):
+        jobs.sort(key=lambda j: j.get("order", 0))
+    else:
+        jobs.sort(key=lambda j: j["score"], reverse=True)
+
+    env = Environment(loader=FileSystemLoader(os.path.dirname(__file__)), autoescape=True)
+    template = env.get_template("report_template.html")
+    generated_at = datetime.now().strftime("%Y-%m-%d %H:%M")
+    freelance_report_name = f"freelance_{datetime.now().strftime('%Y-%m-%d')}.html"
+    html = template.render(
+        jobs=jobs,
+        completed_count=completed_application_count(DB_PATH),
+        generated_at=generated_at,
+        note=note,
+        freelance_report_name=freelance_report_name,
+        platforms=report_platforms()[0] + report_platforms()[1],
+    )
+
+    os.makedirs(output_dir, exist_ok=True)
+    filename = f"report_{datetime.now().strftime('%Y-%m-%d')}.html"
+    output_path = os.path.join(output_dir, filename)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    return os.path.abspath(output_path)
+
+
+def open_report(path: str) -> None:
+    try:
+        import webbrowser
+
+        server_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "local_server.py")
+        subprocess.Popen(
+            [sys.executable, server_script, "--report", os.path.basename(path)],
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        webbrowser.open(f"http://127.0.0.1:8765/{os.path.basename(path)}")
+    except Exception:
+        print(f"No se pudo abrir el navegador. Abre el reporte manualmente en: {os.path.abspath(path)}")

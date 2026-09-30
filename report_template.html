@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ofertas unificadas empleo + freelance + Marketing - {{ generated_at }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f6f8;
+            color: #1f2430;
+            margin: 0;
+            padding: 24px;
+        }
+        
+        header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 22px;
+            margin: 0 0 6px 0;
+            color: #16213e;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #555b6e;
+        }
+        
+        .counter {
+            display: inline-block;
+            background-color: #e8ecf7;
+            color: #2c3a70;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        
+        .legend {
+            margin-top: 10px;
+            display: flex;
+            gap: 18px;
+            font-size: 13px;
+            color: #3a4152;
+        }
+        
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .swatch {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+        }
+        
+        .sw-green {
+            background: #d7f0e0;
+        }
+        
+        .sw-yellow {
+            background: #fdeccb;
+        }
+        
+        .sw-cyan {
+            background: #cffafe;
+        }
+        
+        .sw-violet {
+            background: #ffffff;
+            box-shadow: inset 5px 0 0 #7c3aed;
+        }
+        
+        .filters {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .filters-label {
+            font-size: 13px;
+            color: #555b6e;
+        }
+        
+        .filter-btn {
+            border: 1px solid #c7cfe6;
+            background-color: #ffffff;
+            color: #2c3a70;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 14px;
+            cursor: pointer;
+        }
+        
+        .filter-btn:hover {
+            background-color: #e8ecf7;
+        }
+        
+        .filter-btn.active {
+            background-color: #2c3a70;
+            color: #ffffff;
+            border-color: #2c3a70;
+        }
+        /* Spinner del boton de busqueda mientras corre. */
+        
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 6px;
+            border: 2px solid rgba(44, 58, 112, 0.25);
+            border-top-color: #2c3a70;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: -2px;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .autofill-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .complete-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .complete-control input {
+            width: 18px;
+            height: 18px;
+            accent-color: #16784a;
+            cursor: pointer;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        thead th {
+            text-align: left;
+            background-color: #16213e;
+            color: #ffffff;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e7e9ee;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+        
+        tbody tr:hover {
+            background-color: #f0f3fb;
+        }
+        
+        tbody tr.employment {
+            background-color: #e9f0ff;
+            color: #1f3d87;
+        }
+        
+        tbody tr.green {
+            background: #d7f0e0;
+            color: #14663f;
+        }
+        
+        tbody tr.yellow {
+            background: #fdeccb;
+            color: #8a5a00;
+        }
+        
+        tbody tr.cyan {
+            background: #cffafe;
+            color: #155e75;
+        }
+        
+        tbody tr.autofill-started,
+        tbody tr.autofill-started:hover {
+            background: #dbeafe;
+            color: #163f78;
+            box-shadow: inset 5px 0 0 #1473e6;
+        }
+        
+        tbody tr.red {
+            background: #fbe0df;
+            color: #b42318;
+        }
+        /* Recien publicada (<= FRESH_HOURS): MARCA violeta (barra lateral), SIN borrar el
+           color del canal. El fondo sigue siendo amarillo=empleo, verde=freelance. */
+        
+        tbody tr.recent {
+            box-shadow: inset 5px 0 0 #7c3aed;
+        }
+        
+        tbody tr.recent td {
+            font-weight: 600;
+        }
+        
+        .fresh-badge {
+            display: inline-block;
+            background-color: #7c3aed;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-left: 6px;
+            white-space: nowrap;
+            cursor: help;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        a {
+            color: #2c3a70;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .empty {
+            padding: 20px;
+            text-align: center;
+            color: #777;
+        }
+        
+        .notice {
+            background-color: #fff4d6;
+            color: #8a5a00;
+            border: 1px solid #f0d999;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        
+        .autofill-btn {
+            border: 1px solid #c7cfe6;
+            background-color: #ffffff;
+            color: #2c3a70;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        
+        .autofill-btn:hover {
+            background-color: #e8ecf7;
+        }
+        
+        .platform-directory {
+            margin-top: 24px;
+            border-top: 1px solid #d8dce5;
+            padding-top: 16px;
+        }
+        
+        .platform-directory h2 {
+            color: #16213e;
+            font-size: 17px;
+            margin: 0 0 6px;
+        }
+        
+        .platform-directory p {
+            color: #555b6e;
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+        
+        .platform-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .platform-list a {
+            border: 1px solid #c7cfe6;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 13px;
+            padding: 6px 8px;
+        }
+        
+        .platform-list .integrated {
+            background-color: #d7f0e0;
+            border-color: #92c9a7;
+            color: #14663f;
+        }
+        
+        .platform-list .south-america-priority {
+            background-color: #fff4d6;
+            border-color: #f0d999;
+            color: #8a5a00;
+        }
+        
+        .platform-list .manual-latam {
+            background-color: #e8f1ff;
+            border-color: #8eb3e8;
+            color: #184f90;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Ofertas unificadas: empleo + freelance + Marketing - {{ generated_at }}</h1>
+        <span id="opportunity-counter" class="counter">{{ jobs|length }} oportunidades verificadas</span>
+        <span id="completed-counter" class="counter">{{ completed_count }} postulaciones finalizadas</span>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:12px;">
+            <button id="refresh-btn" class="autofill-btn" style="padding:8px 14px; font-size:13px;">
+                🔄 Buscar nuevas ahora
+            </button>
+            <span id="refresh-status" style="font-size:13px; color:#555b6e;">
+                Destacadas arriba las publicadas en las últimas horas.
+            </span>
+        </div>
+        <div class="legend">
+            <span class="legend-item"><span class="swatch sw-green"></span> Freelance</span>
+            <span class="legend-item"><span class="swatch sw-yellow"></span> Empleo formal</span>
+            <span class="legend-item"><span class="swatch sw-cyan"></span> Marketing</span>
+            <span class="legend-item"><span class="swatch sw-violet"></span> Recién publicada (barra violeta)</span>
+        </div>
+        <div class="filters">
+            <span class="filters-label">Filtrar por canal:</span>
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="Empleo">Empleo formal</button>
+            <button class="filter-btn" data-filter="Freelance">Freelance</button>
+            <button class="filter-btn" data-filter="Marketing">Marketing</button>
+        </div>
+    </header>
+
+    {% if note %}
+    <div class="notice">{{ note }}</div>
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Canal</th>
+                <th>Modalidad</th>
+                <th>Empresa/Cliente</th>
+                <th>Fuente</th>
+                <th>Título</th>
+                <th>Score</th>
+                <th>Colombia elegible</th>
+                <th>Idioma</th>
+                <th>Tipo de filtro</th>
+                <th>Fecha publicación</th>
+                <th>Oferta</th>
+                <th>Finalizada</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in jobs %}
+            <tr class="{{ item.priority }}{% if item.is_very_fresh %} recent{% endif %}" data-application-key="{{ item.application_key }}" {% if item.freshness_label %} title="{{ item.freshness_label }}" {% endif %}>
+                <td>{{ item.channel }}</td>
+
+                <td><strong>{{ item.priority_label }}</strong></td>
+                <td>{{ item.company }}</td>
+                <td>{{ item.source }}</td>
+                <td>{{ item.title }}{% if item.freshness_label %} <span class="fresh-badge" title="{{ item.freshness_label }}">⏱ {{ item.freshness_label }}</span>{% endif %}</td>
+                <td>{{ item.score }}</td>
+                <td>{{ "✅" if item.is_colombia_eligible else "❌" }}</td>
+                <td>{{ item.language_label }}</td>
+                <td>{{ item.filter_label }}</td>
+                <td>{{ item.posted_at }}</td>
+                <td>
+                    <a class="autofill-btn" href="{{ item.apply_url }}" target="_blank" rel="noopener noreferrer">Ver oferta</a> {% if item.opens_in_browser %}
+                    <a class="autofill-btn" data-autofill-start href="{{ item.apply_url }}" target="_blank" rel="noopener noreferrer" title="Esta plataforma usa verificación anti-bot, se abre en tu navegador para que inicies sesión a mano">Autofill ↗</a>                    {% else %}
+                    <button type="button" class="autofill-btn" data-autofill-start data-autofill-url="{{ item.autofill_url }}">Autofill</button> {% endif %}
+                </td>
+                <td>
+                    <label class="complete-control" title="Guardar como finalizada y ocultar esta vacante">
+                        <input type="checkbox" class="complete-checkbox"
+                            data-company="{{ item.company }}" data-title="{{ item.title }}"
+                            data-source="{{ item.source }}" data-apply-url="{{ item.apply_url }}">
+                        <span>Hecha</span>
+                    </label>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="12" class="empty">No hay oportunidades verificadas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <section class="platform-directory">
+        <h2>Directorio de plataformas</h2>
+        <p>Verde: integradas al recolector. Azul: búsqueda manual recomendada para LATAM. Amarillo: otras plataformas con prioridad regional.</p>
+        <ul class="platform-list">
+            {% for platform in platforms %}
+            <li><a class="{{ 'integrated' if platform.integrated else 'manual-latam' if platform.manual_latam else 'south-america-priority' if platform.south_america_rank < 99 else '' }}" href="{{ platform.url }}" target="_blank" rel="noopener noreferrer">{{ platform.name }}{% if platform.integrated %} (integrada){% elif platform.manual_latam %} (búsqueda manual LATAM){% elif platform.south_america_rank < 99 %} (prioridad Sudamérica){% endif %}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <script>
+        // Refresco en vivo: al pulsar el boton lanza la busqueda en segundo plano (asincrona)
+        // y el reporte se recarga solo cuando termina. F5 tambien recarga lo mas reciente.
+        (function() {
+            var btn = document.getElementById("refresh-btn");
+            var status = document.getElementById("refresh-status");
+            var knownMtime = null;
+
+            function setStatus(text) {
+                if (status) {
+                    status.textContent = text;
+                }
+            }
+
+            // Estado visual del boton de busqueda: girando + deshabilitado mientras corre.
+            function setSearching(isSearching) {
+                if (!btn) {
+                    return;
+                }
+                if (isSearching) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner"></span>Buscando...';
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = "🔄 Buscar nuevas ahora";
+                }
+            }
+
+            function checkStatus() {
+                fetch("/refresh-status", {
+                        cache: "no-store"
+                    })
+                    .then(function(r) {
+                        return r.json();
+                    })
+                    .then(function(state) {
+                        if (state.running) {
+                            setSearching(true);
+                            setStatus("Buscando postulaciones nuevas... espera un momento.");
+                            return;
+                        }
+                        // Cuando termina la busqueda, el boton vuelve a estar disponible.
+                        setSearching(false);
+                        if (state.last_error) {
+                            setStatus("Error al buscar: " + state.last_error);
+                        }
+                        // Si el reporte cambio desde que abrimos la pagina, recargar.
+                        if (state.report_mtime && knownMtime !== null &&
+                            state.report_mtime !== knownMtime) {
+                            knownMtime = state.report_mtime;
+                            window.location.reload();
+                            return;
+                        }
+                        if (state.report_mtime) {
+                            knownMtime = state.report_mtime;
+                        }
+                    })
+                    .catch(function() {});
+            }
+
+            if (btn) {
+                btn.addEventListener("click", function() {
+                    // Bloquea el boton de inmediato para evitar doble clic; el spinner arranca ya.
+                    setSearching(true);
+                    setStatus("Iniciando busqueda...");
+                    fetch("/refresh", {
+                            cache: "no-store"
+                        })
+                        .then(function(r) {
+                            return r.json();
+                        })
+                        .then(function(data) {
+                            if (!data.started) {
+                                setStatus("Ya hay una busqueda en curso...");
+                            } else {
+                                setStatus("Buscando postulaciones nuevas...");
+                            }
+                        })
+                        .catch(function() {
+                            setSearching(false);
+                            setStatus("No se pudo iniciar la busqueda.");
+                        });
+                });
+            }
+
+            // Sondear cada 15 s: actualiza estado y recarga si aparece un reporte nuevo.
+            // Mientras hay busqueda en curso, sondea mas seguido (cada 3 s) para reaccionar rapido.
+            function loop() {
+                checkStatus();
+                var delay = (btn && btn.disabled) ? 3000 : 15000;
+                setTimeout(loop, delay);
+            }
+            loop();
+
+            // Filtros por canal (Todos / Empleo formal / Freelance): muestran u ocultan filas.
+            var filterButtons = document.querySelectorAll(".filter-btn");
+            filterButtons.forEach(function(fbtn) {
+                fbtn.addEventListener("click", function() {
+                    var target = fbtn.getAttribute("data-filter");
+                    filterButtons.forEach(function(other) {
+                        other.classList.toggle("active", other === fbtn);
+                    });
+                    document.querySelectorAll("tbody tr").forEach(function(row) {
+                        // Las filas vacias (sin celdas de canal) siempre se quedan visibles.
+                        var channelCell = row.querySelector("td");
+                        if (!channelCell) {
+                            return;
+                        }
+                        var channel = channelCell.textContent.trim();
+                        var visible = (target === "all") || (channel === target);
+                        row.style.display = visible ? "" : "none";
+                    });
+                });
+            });
+
+            function autofillStorageKey(row) {
+                return "autofill-started:" + row.getAttribute("data-application-key");
+            }
+
+            document.querySelectorAll("tbody tr[data-application-key]").forEach(function(row) {
+                if (localStorage.getItem(autofillStorageKey(row)) === "true") {
+                    row.classList.add("autofill-started");
+                }
+            });
+
+            document.querySelectorAll("[data-autofill-start]").forEach(function(control) {
+                control.addEventListener("click", function() {
+                    var row = control.closest("tr[data-application-key]");
+                    if (row) {
+                        row.classList.add("autofill-started");
+                        localStorage.setItem(autofillStorageKey(row), "true");
+                        setStatus("Autofill iniciado; la postulación quedó marcada en azul.");
+                    }
+                });
+            });
+
+            document.querySelectorAll(".complete-checkbox").forEach(function(checkbox) {
+                checkbox.addEventListener("change", function() {
+                    if (!checkbox.checked) {
+                        return;
+                    }
+                    checkbox.disabled = true;
+                    fetch("/applications/complete", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                company: checkbox.dataset.company,
+                                title: checkbox.dataset.title,
+                                source: checkbox.dataset.source,
+                                apply_url: checkbox.dataset.applyUrl
+                            })
+                        })
+                        .then(function(response) {
+                            if (!response.ok) {
+                                throw new Error("No se pudo guardar");
+                            }
+                            return response.json();
+                        })
+                        .then(function(data) {
+                            var row = checkbox.closest("tr");
+                            if (row) {
+                                row.remove();
+                            }
+                            var remaining = document.querySelectorAll("tbody tr[data-application-key]").length;
+                            document.getElementById("opportunity-counter").textContent =
+                                remaining + " oportunidades verificadas";
+                            document.getElementById("completed-counter").textContent =
+                                data.total + " postulaciones finalizadas";
+                            setStatus("Postulación guardada como finalizada.");
+                        })
+                        .catch(function() {
+                            checkbox.checked = false;
+                            checkbox.disabled = false;
+                            setStatus("No se pudo guardar la postulación finalizada.");
+                        });
+                });
+            });
+
+            // Boton Autofill: abre la pestana "puente" via window.open (asi puede
+            // cerrarse sola) y lanza el autofill. Solo queda la ventana real del formulario.
+            // Si el navegador bloquea el popup, se navega en la pestana actual como respaldo.
+            document.querySelectorAll("button[data-autofill-url]").forEach(function(button) {
+                button.addEventListener("click", function() {
+                    var url = button.getAttribute("data-autofill-url");
+                    // Nombre propio (no _blank): permite que la pestana puente se cierre sola
+                    // con window.close(). Features validas; si el popup se bloquea, se navega aqui.
+                    var win = window.open(url, "autofill_puente", "width=460,height=280");
+                    if (!win || win.closed || typeof win.closed === "undefined") {
+                        window.location.href = url;
+                    }
+                });
+            });
+        })();
+    </script>
+
+</body>
+
+</html>

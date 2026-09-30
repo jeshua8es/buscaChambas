@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Oportunidades freelance y contrato - {{ generated_at }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: #f5f6f8;
+            color: #1f2430;
+            margin: 0;
+            padding: 24px;
+        }
+        
+        h1 {
+            color: #16213e;
+            font-size: 22px;
+            margin: 0 0 6px;
+        }
+        
+        .jobs-link {
+            display: inline-block;
+            margin: 0 0 14px;
+            border: 1px solid #7b90c9;
+            background: #eef2ff;
+            color: #2c3a70;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        p {
+            color: #555b6e;
+            font-size: 14px;
+            margin: 0 0 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 1px 3px #0002;
+        }
+        
+        th {
+            background: #16213e;
+            color: #fff;
+            font-size: 13px;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        
+        td {
+            border-bottom: 1px solid #e7e9ee;
+            font-size: 14px;
+            padding: 10px 12px;
+            vertical-align: middle;
+        }
+        
+        tbody tr.green {
+            background: #d7f0e0;
+            color: #14663f;
+        }
+        
+        tbody tr.yellow {
+            background: #fdeccb;
+            color: #8a5a00;
+        }
+        
+        tbody tr.red {
+            background: #fbe0df;
+            color: #b42318;
+        }
+        
+        tbody tr.green a,
+        tbody tr.yellow a,
+        tbody tr.red a {
+            color: inherit;
+        }
+        
+        tbody tr:hover {
+            filter: brightness(0.96);
+        }
+        
+        a {
+            color: #2c3a70;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .empty {
+            color: #777;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .platform-directory {
+            margin-top: 24px;
+            border-top: 1px solid #d8dce5;
+            padding-top: 16px;
+        }
+        
+        .platform-directory h2 {
+            color: #16213e;
+            font-size: 17px;
+            margin: 0 0 6px;
+        }
+        
+        .platform-directory p {
+            color: #555b6e;
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+        
+        .platform-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .platform-list a {
+            border: 1px solid #c7cfe6;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 13px;
+            padding: 6px 8px;
+        }
+        
+        .platform-list .integrated {
+            background-color: #d7f0e0;
+            border-color: #92c9a7;
+            color: #14663f;
+        }
+        
+        .platform-list .south-america-priority {
+            background-color: #fff4d6;
+            border-color: #f0d999;
+            color: #8a5a00;
+        }
+        
+        .platform-list .manual-latam {
+            background-color: #e8f1ff;
+            border-color: #8eb3e8;
+            color: #184f90;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Oportunidades freelance y contrato web - {{ generated_at }}</h1>
+    <a class="jobs-link" href="{{ employment_report_name }}">Ver vacantes de empresas (empleo formal)</a>
+    <p>{{ projects|length }} oportunidades verificadas. Semáforo por afinidad: verde (alta afinidad), amarillo (revisar), rojo (baja afinidad).</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Modalidad</th>
+                <th>Proyecto</th>
+                <th>Fuente</th>
+                <th>Colombia elegible</th>
+                <th>Bilingüe</th>
+                <th>Acceso</th>
+                <th>Habilidades</th>
+                <th>Presupuesto</th>
+                <th>Publicación</th>
+                <th>Propuestas</th>
+                <th>Oferta</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr class="{{ project.priority }}">
+                <td><strong>{{ project.priority_label }}</strong></td>
+                <td>{{ project.title }}</td>
+                <td>{{ project.source }}</td>
+                <td>{{ "✅" if project.is_colombia_eligible else "❌" }}</td>
+                <td>{{ "✅" if project.is_bilingual else "❌" }}</td>
+                <td>{{ project.access }}</td>
+                <td>{{ project.tags|join(", ") }}</td>
+                <td>{{ project.salary or "No indicado" }}</td>
+                <td>{{ project.posted_at }}</td>
+                <td>{{ project.bid_count if project.bid_count is not none else "N/D" }}</td>
+                <td><a href="{{ project.apply_url }}" target="_blank" rel="noopener noreferrer">Ver proyecto</a><a href="{{ project.autofill_url }}" target="_blank" rel="noopener noreferrer">Autorrellenar</a></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="11" class="empty">No hay oportunidades verificables en esta ventana.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <section class="platform-directory">
+        <h2>Más plataformas freelance</h2>
+        <p>Verde: integradas al recolector. Azul: búsqueda manual recomendada para LATAM. Amarillo: otras plataformas con prioridad regional.</p>
+        <ul class="platform-list">
+            {% for platform in platforms %}
+            <li><a class="{{ 'integrated' if platform.integrated else 'manual-latam' if platform.manual_latam else 'south-america-priority' if platform.south_america_rank < 99 else '' }}" href="{{ platform.url }}" target="_blank" rel="noopener noreferrer">{{ platform.name }}{% if platform.integrated %} (integrada){% elif platform.manual_latam %} (búsqueda manual LATAM){% elif platform.south_america_rank < 99 %} (prioridad Sudamérica){% endif %}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+</body>
+
+</html>

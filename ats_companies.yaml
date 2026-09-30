@@ -1,0 +1,114 @@
+# Catalogo de empresas con ATS publico (Greenhouse / Lever / Ashby).
+#
+# Estas APIs no requieren login y son la principal mina de empleo formal fresco
+# para empresas remote-first que contratan a nivel global/LatAm.
+#
+# Formato:
+#   companies:
+#     - ats: greenhouse   # greenhouse | lever | ashby
+#       slug: gitlab       # identificador de la empresa en ese ATS
+#       name: GitLab       # nombre para mostrar (opcional)
+#
+# Como ampliar: para Greenhouse, el slug es el subdominio de
+# job-boards.greenhouse.io/<slug>; para Lever, el de jobs.lever.co/<slug>;
+# para Ashby, el de jobs.ashbyhq.com/<slug>.
+#
+# Las entradas invalidas no rompen el pipeline: el conector ignora 404/errores.
+
+companies:
+  # --- Greenhouse (verificados) ---
+  - { ats: greenhouse, slug: able, name: Able }
+  - { ats: greenhouse, slug: stripe, name: Stripe }
+  - { ats: greenhouse, slug: gitlab, name: GitLab }
+  - { ats: greenhouse, slug: remotecom, name: Remote.com }
+  - { ats: greenhouse, slug: reddit, name: Reddit }
+  - { ats: greenhouse, slug: discord, name: Discord }
+  - { ats: greenhouse, slug: dropbox, name: Dropbox }
+  - { ats: greenhouse, slug: vercel, name: Vercel }
+  - { ats: greenhouse, slug: figma, name: Figma }
+  - { ats: greenhouse, slug: calendly, name: Calendly }
+  - { ats: greenhouse, slug: twilio, name: Twilio }
+  - { ats: greenhouse, slug: cloudflare, name: Cloudflare }
+  - { ats: greenhouse, slug: elastic, name: Elastic }
+  - { ats: greenhouse, slug: instacart, name: Instacart }
+  - { ats: greenhouse, slug: affirm, name: Affirm }
+  - { ats: greenhouse, slug: robinhood, name: Robinhood }
+  - { ats: greenhouse, slug: coinbase, name: Coinbase }
+  - { ats: greenhouse, slug: binance, name: Binance }
+  - { ats: greenhouse, slug: bitso, name: Bitso }
+  - { ats: greenhouse, slug: airtable, name: Airtable }
+  - { ats: greenhouse, slug: asana, name: Asana }
+  - { ats: greenhouse, slug: brex, name: Brex }
+  - { ats: greenhouse, slug: canonical, name: Canonical }
+  - { ats: greenhouse, slug: checkr, name: Checkr }
+  - { ats: greenhouse, slug: chime, name: Chime }
+  - { ats: greenhouse, slug: circleci, name: CircleCI }
+  - { ats: greenhouse, slug: cockroachlabs, name: Cockroach Labs }
+  - { ats: greenhouse, slug: coursera, name: Coursera }
+  - { ats: greenhouse, slug: databricks, name: Databricks }
+  - { ats: greenhouse, slug: datadog, name: Datadog }
+  - { ats: greenhouse, slug: duolingo, name: Duolingo }
+  - { ats: greenhouse, slug: fivetran, name: Fivetran }
+  - { ats: greenhouse, slug: flexport, name: Flexport }
+  - { ats: greenhouse, slug: glossier, name: Glossier }
+  - { ats: greenhouse, slug: godaddy, name: GoDaddy }
+  - { ats: greenhouse, slug: gusto, name: Gusto }
+  - { ats: greenhouse, slug: handshake, name: Handshake }
+  - { ats: greenhouse, slug: hubspot, name: HubSpot }
+  - { ats: greenhouse, slug: lattice, name: Lattice }
+  - { ats: greenhouse, slug: launchdarkly, name: LaunchDarkly }
+  - { ats: greenhouse, slug: lob, name: Lob }
+  - { ats: greenhouse, slug: lyft, name: Lyft }
+  - { ats: greenhouse, slug: nubank, name: Nubank }
+  - { ats: greenhouse, slug: rubrik, name: Rubrik }
+  - { ats: greenhouse, slug: samsara, name: Samsara }
+  - { ats: greenhouse, slug: scaleai, name: Scale AI }
+  - { ats: greenhouse, slug: squarespace, name: Squarespace }
+  - { ats: greenhouse, slug: stackadapt, name: StackAdapt }
+  - { ats: greenhouse, slug: twitch, name: Twitch }
+  - { ats: greenhouse, slug: zwift, name: Zwift }
+  - { ats: greenhouse, slug: builder, name: Builder.ai }
+
+  # --- Ashby (verificados) ---
+  - { ats: ashby, slug: openai, name: OpenAI }
+  - { ats: ashby, slug: ramp, name: Ramp }
+  - { ats: ashby, slug: vanta, name: Vanta }
+  - { ats: ashby, slug: replit, name: Replit }
+  - { ats: ashby, slug: linear, name: Linear }
+  - { ats: ashby, slug: sardine, name: Sardine }
+  - { ats: ashby, slug: gamma, name: Gamma }
+  - { ats: ashby, slug: watershed, name: Watershed }
+  - { ats: ashby, slug: posthog, name: PostHog }
+  - { ats: ashby, slug: supabase, name: Supabase }
+  - { ats: ashby, slug: neon, name: Neon }
+  - { ats: ashby, slug: clerk, name: Clerk }
+  - { ats: ashby, slug: render, name: Render }
+  - { ats: ashby, slug: benchling, name: Benchling }
+  - { ats: ashby, slug: cohere, name: Cohere }
+  - { ats: ashby, slug: column, name: Column }
+  - { ats: ashby, slug: cursor, name: Cursor }
+  - { ats: ashby, slug: deel, name: Deel }
+  - { ats: ashby, slug: dune, name: Dune }
+  - { ats: ashby, slug: elevenlabs, name: ElevenLabs }
+  - { ats: ashby, slug: gitbook, name: GitBook }
+  - { ats: ashby, slug: hightouch, name: Hightouch }
+  - { ats: ashby, slug: kojo, name: Kojo }
+  - { ats: ashby, slug: langchain, name: LangChain }
+  - { ats: ashby, slug: merge, name: Merge }
+  - { ats: ashby, slug: middesk, name: Middesk }
+  - { ats: ashby, slug: notion, name: Notion }
+  - { ats: ashby, slug: patreon, name: Patreon }
+  - { ats: ashby, slug: perplexity, name: Perplexity }
+  - { ats: ashby, slug: pinecone, name: Pinecone }
+  - { ats: ashby, slug: runway, name: Runway }
+  - { ats: ashby, slug: sierra, name: Sierra }
+  - { ats: ashby, slug: sweep, name: Sweep }
+  - { ats: ashby, slug: temporal, name: Temporal }
+  - { ats: ashby, slug: zapier, name: Zapier }
+
+  # --- Lever (verificados) ---
+  - { ats: lever, slug: toptal, name: Toptal }
+  - { ats: lever, slug: kinsta, name: Kinsta }
+  - { ats: lever, slug: sonatype, name: Sonatype }
+  - { ats: lever, slug: spotify, name: Spotify }
+  - { ats: lever, slug: yuno, name: Yuno }

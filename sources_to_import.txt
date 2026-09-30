@@ -1,0 +1,20 @@
+o# PEGA AQUI TUS FUENTES NUEVAS (una por linea).
+#
+# Formato (elige el que quieras, por linea):
+#   1) Solo la URL:                 https://ejemplo.com
+#   2) Nombre y URL:                Nombre de la Fuente | https://ejemplo.com
+#
+# COMO FUNCIONA:
+#   - Al iniciar el software (o al ejecutar import_sources.py) se leen estas lineas.
+#   - Las fuentes que YA existen (estaticas o descubiertas antes) se IGNORAN.
+#   - Solo las NUEVAS se anaden al catalogo (platform_catalog.db) y aparecen en el reporte.
+#   - Puedes pegar listas enormes con muchas repetidas: no pasa nada, se cotejan solas.
+#   - Las lineas que empiezan con # y las lineas vacias se ignoran.
+#
+# Tras importar, puedes BORRAR el contenido de este archivo (ya quedo guardado en la DB)
+# o dejarlo: al reimportar, las repetidas se ignoran automaticamente.
+#
+# --- EJEMPLOS (borra o reemplaza por los tuyos) ---
+# Torre | https://torre.ai
+# Get on Board | https://www.getonbrd.com
+# Remote OK | https://remoteok.com

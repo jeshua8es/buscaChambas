@@ -1,0 +1,133 @@
+companies:
+  - name: "BairesDev"
+    aliases: ["bairesdev"]
+    boost_weight: 0.95
+  - name: "Nearsure"
+    aliases: ["nearsure"]
+    boost_weight: 0.95
+  - name: "Globant"
+    aliases: ["globant"]
+    boost_weight: 0.9
+  - name: "Jobsity"
+    aliases: ["jobsity"]
+    boost_weight: 0.9
+  - name: "Near"
+    aliases: ["near", "near.io"]
+    boost_weight: 0.9
+  - name: "Revelo"
+    aliases: ["revelo"]
+    boost_weight: 0.9
+  - name: "Encora"
+    aliases: ["encora"]
+    boost_weight: 0.85
+  - name: "Turing"
+    aliases: ["turing"]
+    boost_weight: 0.8
+  - name: "Auxis"
+    aliases: ["auxis"]
+    boost_weight: 0.75
+  - name: "Toptal"
+    aliases: ["toptal"]
+    boost_weight: 0.75
+  - name: "Lemon.io"
+    aliases: ["lemon.io", "lemonio"]
+    boost_weight: 0.75
+  - name: "Andela"
+    aliases: ["andela"]
+    boost_weight: 0.7
+  - name: "EPAM Systems"
+    aliases: ["epam", "epam systems"]
+    boost_weight: 0.7
+  - name: "Crossover"
+    aliases: ["crossover"]
+    boost_weight: 0.7
+  - name: "Deel"
+    aliases: ["deel"]
+    boost_weight: 0.65
+  - name: "Canonical"
+    aliases: ["canonical"]
+    boost_weight: 0.75
+  - name: "Zscaler"
+    aliases: ["zscaler"]
+    boost_weight: 0.75
+  - name: "GitLab"
+    aliases: ["gitlab", "gitlab inc"]
+    boost_weight: 0.75
+  - name: "1Password"
+    aliases: ["1password", "agilebits"]
+    boost_weight: 0.75
+  - name: "Pinterest"
+    aliases: ["pinterest"]
+    boost_weight: 0.75
+  - name: "Samsara"
+    aliases: ["samsara"]
+    boost_weight: 0.75
+  - name: "Atlassian"
+    aliases: ["atlassian"]
+    boost_weight: 0.75
+  - name: "Grafana Labs"
+    aliases: ["grafana", "grafana labs"]
+    boost_weight: 0.75
+  - name: "Humana"
+    aliases: ["humana"]
+    boost_weight: 0.75
+  - name: "Scopely"
+    aliases: ["scopely"]
+    boost_weight: 0.75
+  - name: "Twilio"
+    aliases: ["twilio"]
+    boost_weight: 0.75
+  - name: "ElevenLabs"
+    aliases: ["elevenlabs", "eleven labs"]
+    boost_weight: 0.75
+  - name: "MongoDB"
+    aliases: ["mongodb", "mongo db"]
+    boost_weight: 0.75
+  - name: "Affirm"
+    aliases: ["affirm"]
+    boost_weight: 0.75
+  - name: "StackAdapt"
+    aliases: ["stackadapt"]
+    boost_weight: 0.75
+  - name: "Docker, Inc."
+    aliases: ["docker", "docker inc", "docker, inc."]
+    boost_weight: 0.75
+  - name: "Figma"
+    aliases: ["figma"]
+    boost_weight: 0.75
+  - name: "Coinbase"
+    aliases: ["coinbase"]
+    boost_weight: 0.75
+  - name: "Yuno"
+    aliases: ["yuno", "yuno pay"]
+    boost_weight: 0.75
+  - name: "DigitalOcean"
+    aliases: ["digitalocean", "digital ocean"]
+    boost_weight: 0.75
+  - name: "Leidos"
+    aliases: ["leidos"]
+    boost_weight: 0.75
+  - name: "OpenLoop"
+    aliases: ["openloop", "open loop"]
+    boost_weight: 0.75
+  - name: "Toast"
+    aliases: ["toast"]
+    boost_weight: 0.75
+  - name: "Vannevar"
+    aliases: ["vannevar", "vannevar labs"]
+    boost_weight: 0.75
+  - name: "Sophos"
+    aliases: ["sophos"]
+    boost_weight: 0.75
+  - name: "Avalere Health"
+    aliases: ["avalere health", "avalere"]
+    boost_weight: 0.75
+  - name: "Veeam Software"
+    aliases: ["veeam", "veeam software"]
+    boost_weight: 0.75
+  - name: "Kraken"
+    aliases: ["kraken", "krakenfx"]
+    boost_weight: 0.75
+  - name: "Caylent"
+    aliases: ["caylent"]
+    boost_weight: 0.75
