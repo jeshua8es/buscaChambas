@@ -1,5 +1,127 @@
 # Bitácora de avances
 
+## 2026-11-26 (sesión 13: expansión masiva mercado USA -> LATAM, 5 ATS concurrentes, LinkedIn USA-LATAM, motor AI Match estilo LinkedIn Premium y fixes de Autofill) — CERRADA
+
+**Requerimiento:**
+1. Corregir el bucle de verificación Cloudflare al abrir ofertas de We Work Remotely y el bloqueo en `about:blank` al abrir múltiples ofertas en Autofill.
+2. Añadir **Jobright**, **ZipRecruiter**, **Haystack Jobs** y expandir al máximo el ecosistema del mercado de EE. UU. que contrata talento remoto en LATAM/Colombia.
+3. Potenciar LinkedIn e implementar un motor de coincidencia inteligente similar o superior a LinkedIn Premium IA para priorizar las vacantes de mayor probabilidad real.
+4. Ejecutar el pipeline completo para validar la implementación y guardar avances.
+
+**Implementado:**
+- **Fixes de estabilidad de Autofill (`report.py`, `fase2_autofill/autofill.py`):**
+  - Añadido `weworkremotely.com` (y dominios anti-bot/login de EE. UU.: `ziprecruiter.com`, `jobright.ai`, `haystackapp.io`, `wellfound.com`, `indeed.com`, `glassdoor.com`, `hiring.cafe`, `builtin.com`, `dice.com`) a `_ANTIBOT_DOMAINS` para abrir en el navegador normal (`Autofill ↗`).
+  - `fase2_autofill/autofill.py`: detección real de `lockfile` en uso (`_is_profile_in_use`), puente HTTP local entre instancias (`_start_bridge_server` / `_try_open_in_existing_window`) para abrir nuevas ofertas como pestañas en la ventana activa de Autofill sin inyectar `about:blank`, y respaldo con perfil temporal aislado.
+- **Nuevos conectores públicos USA/Global (`connectors/remotefirstjobs.py`, `connectors/rwfa.py`, `connectors/fourdayweek.py`, `connectors/wwr.py`, `connectors/__init__.py`):**
+  - `RemoteFirstJobsConnector`: API JSON pública de `remotefirstjobs.com` (empresas remote-first EE. UU. con salarios en USD).
+  - `RealWorkFromAnywhereConnector`: feed RSS de `realworkfromanywhere.com` (100% Work From Anywhere).
+  - `FourDayWeekConnector`: feed RSS de `4dayweek.io`.
+  - `WWRConnector`: ampliado con el feed RSS de Sales & Marketing (`remote-sales-and-marketing-jobs.rss`).
+- **Expansión masiva de ATS directos (`connectors/ats.py`, `ats_companies.yaml`):**
+  - Soporte añadido para **Workable** (`apply.workable.com`) y **SmartRecruiters** (`api.smartrecruiters.com`) junto a Greenhouse, Ashby y Lever (**5 plataformas ATS** en total).
+  - Ejecución concurrente con `ThreadPoolExecutor(max_workers=16)` (de ~95 empresas secuenciales a **177 empresas verificadas** en segundos).
+  - Añadidas **82 empresas verificadas** de EE. UU. y nearshore LATAM (ClickHouse, Anthropic, Plaid, Snowflake, Airbnb, DoorDash, MongoDB, Grafana Labs, Klaviyo, Intercom, Webflow, Sentry, n8n, Oyster, Praxent, Sezzle, OfferUp, Addi, Reacher, Canals, Devsu, Pavago, Zipdev, TuxCare, Wise, ServiceNow, etc.).
+- **LinkedIn optimizado para EE. UU. -> LATAM (`connectors/linkedin.py`):**
+  - Nuevas consultas en `location="United States"` orientadas a `LATAM` / `Latin America` + consultas por stack real del perfil (`Laravel`, `Django`, `Python`, `React/TypeScript`, `Software Architect`, `Tech Lead`, `Shopify`), ordenadas por más recientes (`sortBy=DD`), con pausa adaptativa contra 429 y separación de pasada Marketing.
+- **Motor semántico AI Match estilo LinkedIn Premium IA (`candidate_profile.yaml`, `ai_matcher.py`, `scoring.py`, `run_daily.py`, `report_template.html`):**
+  - `candidate_profile.yaml`: perfil editable preconfigurado con el stack real (PHP/Laravel, Python/Django, TypeScript/React/Vue, SQL, Arquitectura/Tech Lead, Data Pipelines, Shopify/WordPress), señales USA/USD y trampas `US-only`.
+  - `ai_matcher.py`: evalúa cada vacante (0–100%) combinando clusters de stack + similitud coseno con el resumen profesional, alineación de rol/seniority, señales de mercado USA/USD, confianza LATAM y filtro automático de trampas `US-only` (p.ej. `US citizens only`, `W-2 only`, `must reside in the US`).
+  - `scoring.py`: ampliado `ROLE_KEYWORDS` (Laravel, Django, TypeScript, Software Architect, Tech Lead, Staff/Principal, AI/Data Engineer, etc.) e integrado el AI Match (50% del score final).
+  - `report_template.html`: nueva columna **AI Match (IA)** con badges (`🔥 Top Match`, `⭐ Buen Match`, `🇺🇸 USA`) y motivos explicables, filtros combinables (`🇺🇸 Mercado USA`, `🔥 Top Match IA`), botón de ordenamiento **`🤖 Mejor Match IA`** vs **`⏱ Más recientes`** y buscador instantáneo por stack/empresa/rol.
+- **Directorio USA -> LATAM y catálogo curado (`platform_directory.py`, `curated_companies.yaml`):**
+  - Incorporados **Jobright**, **ZipRecruiter**, **Haystack Jobs**, Built In, Hiring.cafe, Remote Rocketship, Welcome to the Jungle (Otta), Levels.fyi, Dice, Glassdoor, Jobgether, NomadAZ, Landed, EchoJobs, TrueUp, Work at a Startup (YC), Deel Jobs, Remote.com Jobs + 20 agencias nearshore USA-LATAM (CloudDevs, Interfell, Awana, LatHire, Lumenalta, DaCodes, Devsu, Zipdev, Praxent, Distillery, Jalasoft, Zemoga, Wizeline, Perficient, HatchWorks, AgileEngine, etc.). Total: **185 plataformas** (`29` integradas).
+- **Optimización de velocidad (`run_daily.py`, `report.py`):**
+  - Recolección paralela de conectores (`ThreadPoolExecutor(max_workers=8)`) y verificación de links a 24 hilos (`timeout=5.0`).
+
+**Validado (ejecución real `run_daily.py`):**
+- `py_compile` OK en todos los módulos nuevos y modificados; `validate_platform_catalog()` OK (`185` plataformas, `29` integradas).
+- Ejecución completa exitosa: **1,326 ofertas crudas en 24h** (`777` desde ATS directos, `49` en pasada dev / `74` totales de LinkedIn, `94` WWR, `40` Jobicy, `28` RemoteOK + resultados de los 3 nuevos conectores `rwfa`, `4dayweek`, `remotefirstjobs`).
+- Reporte generado [report_2026-11-26.html](reports/report_2026-11-26.html): **675 oportunidades verificadas** desde **18 fuentes** (`510` mercado USA/Global, `14` Top Match IA >=72%, `118` Buen Match IA 54–71%, `187` recién publicadas <=8h). Top matches reales: Wrapbook `85%` ($206k–$283k USD), ClickHouse `80%` (ATS Ashby), Customer.io `80%`, Truelogic `79%`, Zip `74%` ($126k–$170k USD).
+
+---
+
+## 2026-11-23 (sesión 12: expansión masiva de fuentes, conector GitHub, LinkedIn LatAm remoto, solución Torre y agencias de staffing) — CERRADA
+
+**Requerimiento:**
+1. Añadir más fuentes de trabajo (repositorios abiertos de GitHub, ampliación de bolsas web).
+2. Potenciar LinkedIn priorizando alta contratación remota en LATAM.
+3. Diagnosticar y solucionar el problema con Torre.ai.
+4. Mantener modalidad formal y freelance, capturando ofertas muy recientes para mayor probabilidad de respuesta.
+5. Añadir y priorizar agencias de contratación (staffing) que buscan talento en LATAM para empresas de EE. UU. y el mundo.
+
+**Implementado:**
+- **Diagnóstico y solución de Torre.ai (`connectors/torre.py`):**
+  - Causa raíz identificada: el endpoint anónimo legacy `search.torre.co/opportunities/_search` fue deprecado por Torre (retorna HTTP 400).
+  - Solución: se integró soporte para autenticación con token (`TORRE_AUTH_TOKEN`), salvaguarda limpia para evitar errores no controlados, y lectura automática de URLs directas desde `torre_sugerencias.txt` mediante extracción de JSON-LD público.
+- **Potenciación de LinkedIn (`connectors/linkedin.py`):**
+  - Se añadió el parámetro estricto `f_WT=2` (Teletrabajo / Remoto obligatorio), eliminando ofertas presenciales.
+  - Se añadieron consultas específicas de alta demanda para América Latina (`"software engineer remote latam"`, `"full stack developer remote latam"`, `"frontend remote latam"`, etc.) bajo ubicaciones `"Latin America"` y `"Colombia"`.
+  - Manejo optimizado de rate-limiting (429) con corte limpio preservando las ofertas cosechadas.
+- **Nuevo conector GitHub Jobs (`connectors/github_jobs.py`):**
+  - Monitorea los 8 mayores repositorios de empleo tech en LatAm: `frontendbr/vagas`, `backend-br/vagas`, `react-brasil/vagas`, `vuejs-br/vagas`, `phpdevbr/vagas`, `qa-brasil/vagas`, `androiddevbr/vagas`, `flutterbr/vagas`.
+  - Extrae títulos, empresas, etiquetas (PJ, Remoto, tecnologías), enlaces de postulación y timestamp de creación.
+  - Registrado en `connectors/__init__.py`.
+- **Expansión masiva de We Work Remotely (`connectors/wwr.py`):**
+  - Se ampliaron los canales RSS: Full-Stack (170+ ofertas), Front-End, Back-End y DevOps/SysAdmin, multiplicando las vacantes disponibles.
+- **Ampliación de empresas ATS (`ats_companies.yaml`):**
+  - Se verificaron y añadieron nuevas empresas tech con ATS públicos activos: `Algolia` (Greenhouse), `Resend` (Ashby), `Modal Labs` (Ashby), `Baseten` (Ashby).
+- **Agencias de Staffing LATAM y Scoring (`curated_companies.yaml`, `scoring.py`, `platform_directory.py`, `run_daily.py`):**
+  - Añadidas más de 15 agencias nearshore a `curated_companies.yaml` (FullStack Labs, Simera, HireLatam, Framework Science, Webcreek, Rootstrap, Gorilla Logic, Avenue Code, Clevertech, X-Team, Strider, Terminal, Uplers, Remote Leverage, Parser) con multiplicadores de 0.80 a 0.90.
+  - Directorio `platform_directory.py` actualizado con sus portales de postulación directa.
+  - `scoring.py` ampliado para reconocer palabras clave de países LATAM y etiquetas `remote latam`.
+  - `run_daily.py`: los contratos PJ/freelance recogidos desde GitHub y conectores se canalizan fluidamente al frente freelance.
+- **Validado:** compilación con `compileall` exitosa sin errores y pruebas funcionales de conectores verificadas.
+
+---
+
+## 2026-11-12 (sesión 11: orden del reporte por recencia) — CERRADA
+
+**Requerimiento:** en el reporte unificado, las primeras ofertas listadas salían con rangos altos de
+horas (p.ej. "Publicada hace 446.4 h") porque el orden interno priorizaba el score por fuente. Se
+pidió que las primeras ofertas listadas sean las de MENOR rango de horas (las más recientes).
+
+**Implementado:**
+- `run_daily.py`: `_order_by_freshness_and_source_diversity()` reemplazada por `_order_by_recency()`.
+  Ahora ordena por antigüedad ascendente (menos horas publicadas primero): bloque 1 = muy frescas
+  (violeta, <= FRESH_HOURS) de más nueva a más antigua; bloque 2 = el resto, también de más nueva a
+  más antigua. A igual antigüedad gana el score más alto; filas sin fecha parseable van al final.
+  Actualizado el comentario del orden en `main()`.
+- `dev_render.py`: importa y usa `_order_by_recency()` (el re-render desde cache mantiene el orden).
+- `freelance_report.py`: mismo criterio de recencia: ordena por `posted_at` ascendente y desempata
+  por `priority_score` descendente (antes ordenaba solo por score).
+- Validado: `py_compile` OK en los 3 archivos y re-render con `dev_render.py`; el reporte
+  `report_2026-11-12.html` quedó con la secuencia de horas ascendente verificada (primera fila
+  ~0.3 h, últimas ~69.5 h).
+
+---
+
+## 2026-11-06 (sesión 10: agencias de staffing LATAM + ecommerce) — CERRADA
+
+**Requerimiento:** incluir en el directorio las agencias de staffing para LATAM (BairesDev, Revelo,
+BEON.tech, Toptal, Andela, Talently, LatamCent, Tecla.io) y todas las posibles agencias de staffing
+para ecommerce, para mostrar más posibilidades con alta contratación LatAm.
+
+**Implementado:**
+- `platform_directory.py`: dos categorías nuevas, `STAFFING_PLATFORMS` ("Agencias de staffing LATAM",
+  13 agencias: BairesDev, Revelo, BEON.tech, Toptal, Andela, Talently, LatamCent, TECLA, Nearsure,
+  Turing, Jobsity, Encora, Softtek) y `ECOMMERCE_STAFFING_PLATFORMS` ("Staffing ecommerce y
+  marketing", 19: Storetasker, HeyCarson, MarketerHire, Mayple, GrowthAssistant, Somewhere,
+  TalentPop, CrewBloom, PartnerHero, SupportNinja, ModSquad, Peak Support, Wing Assistant,
+  Virtual Latinos, Remotely Talents, Activate Talent, Micro1, Pavago, Upstack). Toptal, Andela y
+  TECLA se movieron desde empleo remoto a staffing (eran agencias, no bolsas).
+- `report_platforms()` ahora devuelve una tripla (empleo, freelance, staffing); `report.py` y
+  `freelance_report.py` pasan `staffing_platforms` a las plantillas; ambas plantillas muestran las
+  dos secciones nuevas de staffing (búsqueda manual LATAM, azul).
+- `curated_companies.yaml`: añadidas las agencias de staffing (BEON.tech 0.85, Talently 0.8,
+  LatamCent 0.8, Tecla.io 0.8, ecommerce/marketing 0.65-0.75) para que el scoring las impulse
+  cuando aparezcan como empresa en una oferta.
+- `ats_companies.yaml`: sondeo real de 31 slugs Greenhouse/Lever/Ashby de agencias de staffing;
+  solo **Turing** (greenhouse/turing) responde 200 y se añadió (BairesDev, Revelo, BEON.tech,
+  Talently, LatamCent, etc. usan ATS propietarios; quedan como búsqueda manual).
+- Validado: `validate_platform_catalog()` sin duplicados y re-render del reporte OK.
+
+---
+
 ## 2026-09-29 (sesión 9: canal Marketing multi-fuente + autofill robusto) — CERRADA
 
 **Requerimiento 1:** el canal Marketing solo mostraba la fuente Freelancer; se pidió ampliar las

@@ -4,12 +4,14 @@ from typing import Any
 
 import yaml
 
+from ai_matcher import evaluate_job, is_us_only_trap
 from connectors.base import Job
 
-WEIGHT_LATAM_ELIGIBLE = 0.40  # peso de si la oferta es apta para LatAm por ubicación/tags
-WEIGHT_COMPANY_HISTORY = 0.25  # peso del historial de la empresa contratando LatAm
-WEIGHT_CURATED_BOOST = 0.20  # peso del catálogo curado de empresas conocidas
-WEIGHT_BILINGUAL = 0.15  # peso de si la oferta pide/permite inglés bilingüe
+WEIGHT_AI_MATCH = 0.50         # peso del motor semantico AI Match (stack, rol, seniority, USA/USD)
+WEIGHT_LATAM_ELIGIBLE = 0.20   # peso de elegibilidad LatAm/Colombia
+WEIGHT_COMPANY_HISTORY = 0.12  # peso del historial de la empresa contratando LatAm
+WEIGHT_CURATED_BOOST = 0.12    # peso del catálogo curado de empresas USA/nearshore
+WEIGHT_BILINGUAL = 0.06        # peso de señal bilingüe/inglés
 
 LATAM_LOCATION_KEYWORDS = [
     "latam",
@@ -21,6 +23,14 @@ LATAM_LOCATION_KEYWORDS = [
     "america latina",
     "américa latina",
     "colombia",
+    "argentina",
+    "mexico",
+    "méxico",
+    "brazil",
+    "brasil",
+    "peru",
+    "perú",
+    "uruguay",
     "south america",
     "south-america",
     "sur america",
@@ -28,10 +38,17 @@ LATAM_LOCATION_KEYWORDS = [
     "sudamérica",
     "remote from latin america",
     "remoto desde latinoamérica",
+    "remote latam",
+    "remoto latam",
+    "nearshore",
     "worldwide",
     "anywhere",
+    "work from anywhere",
     "remote (global)",
     "americas",
+    "global",
+    "all countries",
+    "us-to-latam",
 ]
 
 COLOMBIA_EXCLUSION_KEYWORDS = [
@@ -80,16 +97,40 @@ ROLE_KEYWORDS = [
     "back end",
     "software developer",
     "software engineer",
+    "software architect",
+    "solutions architect",
+    "tech lead",
+    "technical lead",
+    "staff engineer",
+    "principal engineer",
+    "engineering manager",
     "javascript developer",
+    "typescript",
     "react developer",
     "react.js",
     "reactjs",
+    "next.js",
+    "nextjs",
     "vue developer",
     "vue.js",
+    "vuejs",
     "angular developer",
     "node developer",
     "node.js",
+    "nodejs",
+    "python developer",
+    "python engineer",
+    "django",
+    "fastapi",
     "php developer",
+    "laravel",
+    "data engineer",
+    "data pipeline",
+    "ai engineer",
+    "platform engineer",
+    "cloud engineer",
+    "devops engineer",
+    "api developer",
     "wordpress developer",
     "wordpress dev",
     "wordpress",
@@ -99,6 +140,16 @@ ROLE_KEYWORDS = [
     "woocommerce",
     "e-commerce",
     "ecommerce",
+    "ai automation",
+    "automation engineer",
+    "workflow automation",
+    "n8n",
+    "make.com",
+    "cro engineer",
+    "growth engineer",
+    "integration engineer",
+    "data automation",
+    "applied ai",
 ]
 
 
@@ -118,6 +169,7 @@ ECOMMERCE_NICHE_KEYWORDS = [
     "woocommerce",
     "e-commerce",
     "ecommerce",
+    "cro engineer",
 ]
 
 
@@ -129,65 +181,39 @@ def is_ecommerce_niche(job: Job) -> bool:
 
 
 
-# Canal "Marketing" AMPLIADO: además del nicho Shopify/WordPress/e-commerce, incluye roles
-# de marketing digital (SEO, SEM, PPC, content, social media, email, growth, branding...).
-# Esto permite que el canal Marketing aparezca desde MÁS fuentes y con empleo formal,
-# no solo los proyectos de Freelancer.com que llegaban antes por el keyword "shopify".
+# Canal "Marketing" ENFOCADO al perfil tecnico real de Andres (E-Commerce, Shopify,
+# WordPress/WooCommerce, CRO, Technical SEO, Google Ads/Analytics, Growth Engineering y
+# AI Automation). Se eliminan terminos no tecnicos (social media, influencer, PR, video/foto)
+# que saturaban el reporte con ruido de bajo fit.
 MARKETING_NICHE_KEYWORDS = [
     "shopify",
+    "shopify plus",
     "liquid",
     "wordpress",
     "woocommerce",
     "e-commerce",
     "ecommerce",
-    "digital marketing",
-    "marketing",
-    "seo",
-    "sem",
-    "ppc",
+    "technical seo",
+    "seo engineer",
+    "seo specialist",
+    "google search console",
     "google ads",
-    "google adwords",
-    "facebook ads",
-    "meta ads",
-    "paid media",
-    "paid social",
-    "performance marketing",
-    "content marketing",
-    "content strategist",
-    "content writer",
-    "email marketing",
-    "email marketer",
-    "email campaign",
-    "social media",
-    "community manager",
-    "social media manager",
-    "growth marketing",
-    "growth hacker",
-    "growth hacking",
-    "inbound marketing",
-    "outbound marketing",
-    "brand marketing",
-    "brand manager",
-    "copywriter",
-    "copywriting",
-    "marketing automation",
-    "ads manager",
-    "media buyer",
-    "affiliate marketing",
-    "influencer marketing",
-    "lifecycle marketing",
-    "product marketing",
-    "marketing manager",
-    "marketing specialist",
-    "marketing coordinator",
-    "marketing analyst",
-    "marketing communications",
-    "public relations",
-    "advertising",
-    "crm",
     "web analytics",
     "conversion optimization",
-    "sales funnel",
+    "cro",
+    "conversion rate",
+    "growth engineer",
+    "marketing engineer",
+    "marketing automation",
+    "martech",
+    "klaviyo",
+    "hubspot",
+    "payment gateway",
+    "checkout optimization",
+    "n8n",
+    "make.com",
+    "ai automation",
+    "workflow automation",
 ]
 
 
@@ -230,6 +256,8 @@ def is_latam_eligible(job: Job) -> bool:
     haystack = f"{job.location} {' '.join(job.tags)} {job.description}".lower()
     if any(keyword in haystack for keyword in COLOMBIA_EXCLUSION_KEYWORDS):
         return False
+    if is_us_only_trap(f"{job.title} {job.description}", job.location):
+        return False
     return any(keyword in haystack for keyword in LATAM_LOCATION_KEYWORDS)
 
 
@@ -260,14 +288,26 @@ def load_curated_companies(path: str = "curated_companies.yaml") -> dict[str, fl
 
 
 def score_job(job: Job, history_db: Any, curated: dict[str, float]) -> dict[str, Any]:
-    latam_component = 1.0 if is_latam_eligible(job) else 0.0
+    latam_ok = is_latam_eligible(job)
+    latam_component = 1.0 if latam_ok else 0.0
     history_component = history_db.get_company_score(job.company)
     curated_component = curated.get(job.company.strip().lower(), 0.0)
-    bilingual_component = 1.0 if is_bilingual(job) else 0.0
+    bilingual_ok = is_bilingual(job)
+    bilingual_component = 1.0 if bilingual_ok else 0.0
+
+    ai_eval = evaluate_job(
+        job,
+        curated_weight=curated_component,
+        history_score=history_component,
+        is_latam=latam_ok,
+        is_bilingual_flag=bilingual_ok,
+    )
+    ai_component = ai_eval["ai_match_float"] / 100.0
 
     score_final = round(
         (
-            latam_component * WEIGHT_LATAM_ELIGIBLE
+            ai_component * WEIGHT_AI_MATCH
+            + latam_component * WEIGHT_LATAM_ELIGIBLE
             + history_component * WEIGHT_COMPANY_HISTORY
             + curated_component * WEIGHT_CURATED_BOOST
             + bilingual_component * WEIGHT_BILINGUAL
@@ -280,9 +320,22 @@ def score_job(job: Job, history_db: Any, curated: dict[str, float]) -> dict[str,
         "job": job,
         "score": score_final,
         "job_type": classify_job_type(job),
-        "is_bilingual": bilingual_component == 1.0,
-        "is_latam_eligible": latam_component == 1.0,
+        "is_bilingual": bilingual_ok,
+        "is_latam_eligible": latam_ok,
+        "ai_match_score": ai_eval["ai_match_score"],
+        "ai_match_tier": ai_eval["ai_match_tier"],
+        "ai_match_badge": ai_eval["ai_match_badge"],
+        "ai_match_reasons": ai_eval["ai_match_reasons"],
+        "is_us_market": ai_eval["is_us_market"],
+        "matched_skills": ai_eval["matched_skills"],
+        "salary": ai_eval["salary"],
+        "cv_track": ai_eval["cv_track"],
+        "cv_track_label": ai_eval["cv_track_label"],
+        "career_ops_grade": ai_eval["career_ops_grade"],
+        "career_ops_verdict": ai_eval["career_ops_verdict"],
+        "knockout_warning": ai_eval["knockout_warning"],
         "breakdown": {
+            "ai_match": ai_component,
             "latam": latam_component,
             "history": history_component,
             "curated": curated_component,

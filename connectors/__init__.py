@@ -3,17 +3,21 @@
 from connectors.aidevboard import AIDevBoardConnector
 from connectors.arbeitnow import ArbeitnowConnector
 from connectors.ats import ATSConnector
+from connectors.fourdayweek import FourDayWeekConnector
 from connectors.freelancer import FreelancerConnector
 from connectors.freelancermap import FreelancermapConnector
 from connectors.getonbrd import GetOnBoardConnector
+from connectors.github_jobs import GitHubJobsConnector
 from connectors.himalayas import HimalayasConnector
 from connectors.jobicy import JobicyConnector
 from connectors.jobspresso import JobspressoConnector
 from connectors.linkedin import LinkedInConnector
 from connectors.nodesk import NoDeskConnector
 from connectors.peoplehour import PeopleHourConnector
+from connectors.remotefirstjobs import RemoteFirstJobsConnector
 from connectors.remotive import RemotiveConnector
 from connectors.remoteok import RemoteOKConnector
+from connectors.rwfa import RealWorkFromAnywhereConnector
 from connectors.torre import TorreConnector
 from connectors.truelancer import TruelancerConnector
 from connectors.workana import WorkanaConnector
@@ -33,6 +37,9 @@ EMPLOYMENT_CONNECTOR_TYPES = (
 	ArbeitnowConnector,
 	WWRConnector,
 	RemotiveConnector,
+	RemoteFirstJobsConnector,
+	RealWorkFromAnywhereConnector,
+	FourDayWeekConnector,
 	AIDevBoardConnector,
 	TorreConnector,
 	WorkingNomadsConnector,
@@ -40,6 +47,7 @@ EMPLOYMENT_CONNECTOR_TYPES = (
 	JobspressoConnector,
 	ATSConnector,
 	LinkedInConnector,
+	GitHubJobsConnector,
 )
 
 FREELANCE_CONNECTOR_TYPES = (

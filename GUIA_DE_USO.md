@@ -21,11 +21,11 @@ cambia `("127.0.0.1", 8765)` por `("0.0.0.0", 8765)` y entra desde el móvil a
 
 ## Fuentes que alimentan el reporte
 
-- **Empleo formal**: RemoteOK, GetOnBoard, Himalayas, Jobicy, Arbeitnow, We Work Remotely, Remotive,
-  AI Dev Board, Torre, Working Nomads, NoDesk, Jobspresso y **ATS públicos (Greenhouse/Lever/Ashby)**
-  vía `ats_companies.yaml`.
+- **Empleo formal**: RemoteOK, GetOnBoard, Himalayas, Jobicy, Arbeitnow, We Work Remotely (Full-Stack, Front, Back, DevOps), Remotive,
+  AI Dev Board, Torre, Working Nomads, NoDesk, Jobspresso, **LinkedIn (Remoto LatAm estricto)**, **GitHub Jobs (vagas abiertas en repositorios LatAm)**
+  y **ATS públicos (Greenhouse/Lever/Ashby)** vía `ats_companies.yaml`.
 - **Freelance**: Freelancer.com (búsquedas por palabra clave, web dev + marketing), Workana,
-  PeoplePerHour, Truelancer, Freelancermap y Remotive.
+  PeoplePerHour, Truelancer, Freelancermap, Remotive y vacantes PJ/contrato de GitHub.
 - **Marketing** (canal propio en el reporte, color cian): e-commerce (Shopify/WordPress/WooCommerce)
   y marketing digital (SEO, SEM, PPC, Google/Facebook Ads, content, social media, email, growth,
   branding...), desde empleo formal + freelance. Usa una ventana ampliada (72h por defecto,
@@ -160,6 +160,11 @@ se conserva si también está abierta a Colombia, Latinoamérica o globalmente.
 - Directorio de plataformas: `platform_directory.py`. Las fuentes marcadas como integradas en el reporte
    tienen conector automático; el resto queda disponible mediante enlace para búsqueda manual, sin
    automatizar inicio de sesión, pagos, propuestas ni postulación.
+- Secciones nuevas al final del reporte: **Agencias de staffing LATAM** (BairesDev, Revelo,
+   BEON.tech, Toptal, Andela, Talently, LatamCent, TECLA, Nearsure, Turing, Jobsity, Encora,
+   Softtek) y **Agencias de staffing ecommerce y marketing** (Storetasker, MarketerHire,
+   GrowthAssistant, PartnerHero, SupportNinja, ModSquad, Virtual Latinos, etc.). Son búsqueda
+   manual LATAM: no se automatizan (login/invitación), pero son la vía de alta contratación LatAm.
 - El directorio crece por tandas y no duplica plataformas. Las entradas sin conector automático quedan
    disponibles como enlaces de consulta manual; la marca integrada solo aparece cuando existe un
    conector activo en el registro central de `connectors\__init__.py`.

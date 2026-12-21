@@ -57,14 +57,16 @@ async function fillApplicationFields(currentProfile) {
     let filled = 0;
 
     for (const field of textFields) {
-        if (processedFields.has(field) || !isUsable(field) || field.value) continue;
+        if (processedFields.has(field) || !isUsable(field)) continue;
         const type = (field.type || "").toLowerCase();
         const attributes = fieldContext(field);
         const normalized = (field.name || field.id || field.placeholder || "")
             .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
         const key = profileKey(attributes, type, field.tagName);
         const value = profileValue(currentProfile, key, nameParts) || learnedFields[normalized];
-        if (!value) continue;
+        if (!value || isGarbageValue(value, type, key)) continue;
+        // Si Chrome u otro autofill dejó un valor basura (IDs de tracking), lo corregimos.
+        if (field.value && !isGarbageValue(field.value, type, key)) continue;
         setFieldValue(field, value);
         processedFields.add(field);
         filled += 1;
@@ -108,6 +110,18 @@ function isUsable(field) {
         field.getAttribute("aria-disabled") !== "true";
 }
 
+function isGarbageValue(value, type, key) {
+    const text = String(value).trim();
+    if (!text) return true;
+    const isName = key === "first_name" || key === "last_name" || key === "full_name";
+    if (isName && /^\d+$/.test(text)) return true;
+    if (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
+    if ((type === "url" || key === "portfolio_url" || key === "github_url" || key === "linkedin_url") &&
+        !/^https?:\/\//i.test(text)) return true;
+    if ((type === "text" || !type) && /^\d{12,}$/.test(text)) return true;
+    return false;
+}
+
 function fieldContext(field) {
     const labels = field.labels ? Array.from(field.labels).map(label => label.textContent) : [];
     const labelledBy = (field.getAttribute("aria-labelledby") || "").split(/\s+/)
@@ -149,20 +163,28 @@ function profileKey(attributes, type, tagName) {
     if (/disability|disabilit|discapacidad/.test(attributes)) return "disability";
     if (/gender|sex\b|genero|género/.test(attributes)) return "gender";
     if (/\bname\b|\bnombre\b/.test(attributes)) return "full_name";
-    if (tagName === "TEXTAREA") return "resume_summary";
+    if (tagName === "TEXTAREA") {
+        if (/cover|carta|letter/.test(attributes)) return "cover_letter";
+        if (/why|motivat|interest|por qu[eé]|excited/.test(attributes)) return "why_company";
+        return "resume_summary";
+    }
     return null;
 }
 
 function profileValue(currentProfile, key, nameParts) {
-    if (key === "first_name") return nameParts[0];
-    if (key === "last_name") return nameParts.slice(1).join(" ");
+    if (key === "first_name") return currentProfile.first_name || nameParts[0];
+    if (key === "last_name") return currentProfile.last_name || nameParts.slice(1).join(" ");
     if (key === "location_text") {
+        if (typeof currentProfile.location === "string" && currentProfile.location) return currentProfile.location;
         const location = currentProfile.location || {};
-        return [location.city, location.region, location.country].filter(Boolean).join(", ");
+        return [location.city || currentProfile.city, location.region || currentProfile.region, location.country || currentProfile.country].filter(Boolean).join(", ");
     }
     if (["city", "region", "country"].includes(key)) {
-        return currentProfile.location ? currentProfile.location[key] : null;
+        if (currentProfile[key]) return currentProfile[key];
+        return (currentProfile.location && typeof currentProfile.location === "object") ? currentProfile.location[key] : null;
     }
+    if (key === "cover_letter") return currentProfile.cover_letter || currentProfile.why_company || currentProfile.resume_summary || null;
+    if (key === "why_company") return currentProfile.why_company || currentProfile.resume_summary || null;
     return key ? currentProfile[key] : null;
 }
 

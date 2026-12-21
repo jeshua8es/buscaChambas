@@ -53,7 +53,7 @@ async function fillApplicationFields(profile) {
     let filled = 0;
 
     for (const field of textFields) {
-        if (!field.offsetParent || field.disabled || field.readOnly || field.value) continue;
+        if (!field.offsetParent || field.disabled || field.readOnly) continue;
 
         const type = (field.type || "").toLowerCase();
         const attributes = fieldContext(field);
@@ -62,7 +62,8 @@ async function fillApplicationFields(profile) {
         const key = profileKey(attributes, type, field.tagName);
         let value = profileValue(profile, key, nameParts);
         value = value || learnedFields[normalized];
-        if (!value) continue;
+        if (!value || isGarbageValue(value, type, key)) continue;
+        if (field.value && !isGarbageValue(field.value, type, key)) continue;
 
         setFieldValue(field, value);
         filled += 1;
@@ -95,6 +96,18 @@ async function fillApplicationFields(profile) {
         if (await selectComboboxOption(field, value)) filled += 1;
     }
     return filled;
+}
+
+function isGarbageValue(value, type, key) {
+    const text = String(value).trim();
+    if (!text) return true;
+    const isName = key === "first_name" || key === "last_name" || key === "full_name";
+    if (isName && /^\d+$/.test(text)) return true;
+    if (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
+    if ((type === "url" || key === "portfolio_url" || key === "github_url" || key === "linkedin_url") &&
+        !/^https?:\/\//i.test(text)) return true;
+    if ((type === "text" || !type) && /^\d{12,}$/.test(text)) return true;
+    return false;
 }
 
 function fieldContext(field) {

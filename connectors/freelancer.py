@@ -12,26 +12,20 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrom
 # asi que barrer varios terminos multiplica el volumen y la diversidad de clientes
 # sin depender de una sola llamada generica.
 SEARCH_QUERIES = (
-    "web development",
-    "wordpress",
+    "laravel",
+    "django",
+    "vue",
     "react",
-    "node",
     "python",
     "php",
-    "frontend",
-    "backend",
     "full stack",
     "shopify",
-    # marketing digital / e-commerce (canal Marketing ampliado)
-    "seo",
-    "digital marketing",
-    "social media",
-    "email marketing",
-    "content marketing",
-    "marketing",
-    "google ads",
-    "ppc",
+    "woocommerce",
+    "wordpress",
+    "n8n",
+    "ai automation",
     "ecommerce",
+    "technical seo",
 )
 
 

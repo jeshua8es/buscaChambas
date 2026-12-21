@@ -63,11 +63,15 @@ contratación de talento LatAm/Colombia.
 | Himalayas | API pública JSON | `locationRestrictions` vacío = worldwide |
 | Jobicy | API pública JSON | Incluye salario cuando está disponible |
 | Arbeitnow | API pública JSON | Ofertas remotas generales |
-| We Work Remotely | RSS público | Categoría programación |
+| We Work Remotely | Feeds RSS concurrentes | Full-Stack (+170), Front-End, Back-End, DevOps |
+| GitHub Jobs | GitHub Issues API | 8 repos de la comunidad LatAm (frontend, backend, react, etc.) |
+| LinkedIn (Guest API) | API pública sin login | Remoto estricto (`f_WT=2`) para LATAM y Colombia |
+| ATS Públicos | APIs REST (Greenhouse/Lever/Ashby) | Más de 100 empresas remote-first globales |
+| Torre.ai | API autenticada / JSON-LD | Sugerencias directas y soporte con `TORRE_AUTH_TOKEN` |
 
 ## Frente 2: Proyectos freelance semaforizados
-`python run_freelance.py` consulta proyectos públicos de Freelancer.com y Workana para desarrollo
-web/full-stack, frontend, backend y WordPress/e-commerce. Genera
+`python run_freelance.py` consulta proyectos públicos de Freelancer.com, Workana, Truelancer, PeoplePerHour
+y Freelancermap, además de vacantes PJ/freelance detectadas en GitHub. Genera
 `reports/freelance_YYYY-MM-DD.html`; cada fila completa queda en verde, amarillo o rojo según
 afinidad técnica, competencia y presupuesto. Este frente no se mezcla con las vacantes de empleo
 ni ejecuta propuestas automáticas.
@@ -79,10 +83,9 @@ social media, email, growth, branding...). Se alimenta con una segunda pasada de
 (`MARKETING_WINDOW_HOURS`, 72h por defecto) para que aparezcan muchas más vacantes que las de un
 día exacto. Ver `run_daily.py` (`fetch_marketing_jobs`) y `scoring.py` (`is_marketing_niche`).
 
-### Fuentes explícitamente excluidas de automatización
-- **LinkedIn, Indeed, Computrabajo**: scraping directo viola ToS (riesgo de bloqueo de cuenta/IP).
-  Quedan fuera; revisar manualmente si se quiere cobertura total.
-- **Upwork**: requiere aprobación de partner/OAuth, no hay autoservicio inmediato.
+### Fuentes de postulación manual recomendada
+- **Agencias de Staffing LATAM**: BairesDev, Turing, Nearsure, Jobsity, Revelo, BEON.tech, Talently, LatamCent, Tecla.io, Encora, Softtek, FullStack Labs, Simera, HireLatam, Framework Science, Webcreek, Rootstrap, Gorilla Logic, Avenue Code, Clevertech, X-Team, Strider, Terminal.io, Uplers, Near.io, Remote Leverage, Parser.
+- **Upwork**: requiere sesión/créditos de plataforma; consulta manual enlazada en el directorio.
 
 ### Hallazgo relevante
 Varias ofertas incluyen una "palabra secreta" oculta en el texto para detectar bots que se postulan

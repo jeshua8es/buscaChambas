@@ -54,6 +54,20 @@ _ANTIBOT_DOMAINS = (
     "workana.com",
     "linkedin.com",
     "torre.ai",
+    "github.com",
+    # We Work Remotely usa Cloudflare Turnstile (entra en bucle infinito en Playwright)
+    # y exige iniciar sesion para ver el detalle completo de la oferta.
+    "weworkremotely.com",
+    # Bolsas USA/globales con Cloudflare o login obligatorio (abrir en navegador normal)
+    "ziprecruiter.com",
+    "jobright.ai",
+    "haystackapp.io",
+    "wellfound.com",
+    "indeed.com",
+    "glassdoor.com",
+    "hiring.cafe",
+    "builtin.com",
+    "dice.com",
     # Plataformas freelance con Cloudflare challenge continuo: Playwright se queda
     # en about:blank dentro del bucle de autofill y deja el proceso colgado (y el
     # perfil bloqueado). Se abren en el navegador normal del usuario, que sí pasa.
@@ -64,7 +78,7 @@ _ANTIBOT_DOMAINS = (
 )
 
 
-def verify_link(url: str, timeout: float = 8.0) -> bool:
+def verify_link(url: str, timeout: float = 5.0) -> bool:
     try:
         response = httpx.get(
             url,
@@ -103,7 +117,7 @@ def generate_report(
 
     # verify_links=False es para desarrollo/pruebas de UI: evita HTTP a cada oferta.
     if verify_links:
-        with ThreadPoolExecutor(max_workers=12) as executor:
+        with ThreadPoolExecutor(max_workers=24) as executor:
             link_statuses = list(executor.map(verify_link, (item["apply_url"] for item in pending_jobs)))
     else:
         link_statuses = [True] * len(pending_jobs)
@@ -113,6 +127,15 @@ def generate_report(
         job = dict(item)
         job["apply_url"] = resolve_jobicy_url(job["apply_url"])
         job["application_key"] = application_key(job.get("company", ""), job.get("title", ""))
+        job.setdefault("cv_track", "ecommerce" if job.get("channel") == "Marketing" else "fullstack")
+        job.setdefault(
+            "cv_track_label",
+            "🛒 CV E-Com & IA" if job["cv_track"] == "ecommerce" else ("⚡ CV Híbrido" if job["cv_track"] == "hybrid" else "💻 CV Full-Stack"),
+        )
+        job.setdefault("career_ops_grade", round(1.0 + (float(job.get("ai_match_score") or 50) / 100.0) * 4.0, 1))
+        job.setdefault("knockout_warning", "")
+        job.setdefault("attack_priority", float(job.get("ai_match_score") or 0))
+        job.setdefault("is_focus_target", (float(job.get("ai_match_score") or 0) >= 50) and not job.get("knockout_warning"))
         posted_at = job.get("posted_at")
         if isinstance(posted_at, datetime):
             job["posted_at"] = posted_at.strftime("%Y-%m-%d %H:%M")
@@ -120,7 +143,7 @@ def generate_report(
             continue
         escaped_url = job["apply_url"].replace('"', '\\"')
         job["autofill_command"] = f'python "{autofill_script}" "{escaped_url}"'
-        job["autofill_url"] = f"/autofill?url={quote(job['apply_url'], safe='')}"
+        job["autofill_url"] = f"/autofill?url={quote(job['apply_url'], safe='')}&pack_key={job['application_key']}"
         apply_url_lower = job["apply_url"].lower()
         job["opens_in_browser"] = any(domain in apply_url_lower for domain in _ANTIBOT_DOMAINS)
         jobs.append(job)
@@ -135,13 +158,17 @@ def generate_report(
     template = env.get_template("report_template.html")
     generated_at = datetime.now().strftime("%Y-%m-%d %H:%M")
     freelance_report_name = f"freelance_{datetime.now().strftime('%Y-%m-%d')}.html"
+    employment_platforms, freelance_platforms, staffing_platforms = report_platforms()
+    focus_count = sum(1 for j in jobs if j.get("is_focus_target"))
     html = template.render(
         jobs=jobs,
+        focus_count=focus_count,
         completed_count=completed_application_count(DB_PATH),
         generated_at=generated_at,
         note=note,
         freelance_report_name=freelance_report_name,
-        platforms=report_platforms()[0] + report_platforms()[1],
+        platforms=employment_platforms + freelance_platforms,
+        staffing_platforms=staffing_platforms,
     )
 
     os.makedirs(output_dir, exist_ok=True)

@@ -1,14 +1,11 @@
-"""Conector generico de ATS publicos (Greenhouse, Lever, Ashby).
+"""Conector generico y concurrente de ATS publicos (Greenhouse, Lever, Ashby, Workable, SmartRecruiters).
 
-Estas APIs NO requieren login y exponen las vacantes de empresas remote-first
-(la mayoria contrata a nivel global/LatAm). A diferencia de Torre, que ordena
-por relevancia e ignora la paginacion, aqui SI se puede filtrar por fecha con
-`updated_at`/`createdAt`, por lo que sirven como fuente fresca de empleo formal.
-
-El catalogo de empresas vive en `ats_companies.yaml` (slug -> ATS). Es facil
-ampliarlo: solo hay que anadir empresas con su slug de ATS.
+Estas APIs NO requieren login y exponen las vacantes directas de empresas remote-first de
+EE. UU. y agencias nearshore que contratan en Colombia/LatAm. Se consultan en paralelo con
+ThreadPoolExecutor para cubrir ~180 empresas en pocos segundos.
 """
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -25,12 +22,16 @@ CATALOG_PATH = os.path.join(BASE_DIR, "ats_companies.yaml")
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
 GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"
 LEVER_URL = "https://api.lever.co/v0/postings/{slug}?mode=json"
 ASHBY_URL = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
+WORKABLE_URL = "https://apply.workable.com/api/v1/widget/accounts/{slug}"
+SMARTRECRUITERS_URL = "https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100"
+
+SUPPORTED_ATS = {"greenhouse", "lever", "ashby", "workable", "smartrecruiters"}
 
 
 def load_ats_companies(path: str = CATALOG_PATH) -> list[dict]:
@@ -44,11 +45,11 @@ def load_ats_companies(path: str = CATALOG_PATH) -> list[dict]:
         print(f"[ats] no se pudo leer {path}: {e}")
         return []
     companies = data.get("companies", [])
-    return [c for c in companies if c.get("ats") in {"greenhouse", "lever", "ashby"} and c.get("slug")]
+    return [c for c in companies if c.get("ats") in SUPPORTED_ATS and c.get("slug")]
 
 
 def _to_dt(value) -> datetime | None:
-    """Convierte timestamps (ISO o epoch ms) a datetime UTC-aware."""
+    """Convierte timestamps (ISO, YYYY-MM-DD o epoch ms) a datetime UTC-aware."""
     if value is None:
         return None
     if isinstance(value, (int, float)):
@@ -57,9 +58,16 @@ def _to_dt(value) -> datetime | None:
         except (ValueError, OSError):
             return None
     if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
         try:
-            text = value.replace("Z", "+00:00")
-            dt = datetime.fromisoformat(text)
+            if len(text) == 10 and text[4] == "-" and text[7] == "-":
+                # Fecha sin hora (p.ej. Workable published_on='2026-11-26'):
+                # interpretarla como mediodia UTC del dia publicado para que no quede
+                # prematuramente fuera de la ventana de 24h.
+                return datetime.strptime(text, "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+            dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
             return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
         except ValueError:
             return None
@@ -67,34 +75,47 @@ def _to_dt(value) -> datetime | None:
 
 
 class ATSConnector(BaseConnector):
-    """Consulta Greenhouse/Lever/Ashby para todas las empresas del catalogo."""
+    """Consulta Greenhouse/Lever/Ashby/Workable/SmartRecruiters en paralelo."""
 
     name = "ats"
 
     def fetch_jobs(self, hours: int = 24) -> list[Job]:
         cutoff = self.now_utc() - timedelta(hours=hours)
-        jobs: list[Job] = []
         companies = load_ats_companies()
         if not companies:
             return []
 
-        with httpx.Client(timeout=20, headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
-            for company in companies:
-                ats = company["ats"]
-                slug = company["slug"]
-                display = company.get("name", slug)
-                try:
+        def _fetch_one(company: dict) -> list[Job]:
+            ats = company["ats"]
+            slug = company["slug"]
+            display = company.get("name", slug)
+            try:
+                with httpx.Client(
+                    timeout=10,
+                    headers={"User-Agent": USER_AGENT},
+                    follow_redirects=True,
+                ) as client:
                     if ats == "greenhouse":
-                        jobs.extend(self._fetch_greenhouse(client, slug, display, cutoff))
-                    elif ats == "lever":
-                        jobs.extend(self._fetch_lever(client, slug, display, cutoff))
-                    elif ats == "ashby":
-                        jobs.extend(self._fetch_ashby(client, slug, display, cutoff))
-                except Exception as e:  # una empresa que falle no debe tumbar el resto
-                    print(f"[ats:{ats}] {slug} error: {str(e)[:80]}")
+                        return self._fetch_greenhouse(client, slug, display, cutoff)
+                    if ats == "lever":
+                        return self._fetch_lever(client, slug, display, cutoff)
+                    if ats == "ashby":
+                        return self._fetch_ashby(client, slug, display, cutoff)
+                    if ats == "workable":
+                        return self._fetch_workable(client, slug, display, cutoff)
+                    if ats == "smartrecruiters":
+                        return self._fetch_smartrecruiters(client, slug, display, cutoff)
+            except Exception as e:
+                print(f"[ats:{ats}] {slug} error: {str(e)[:80]}")
+            return []
+
+        jobs: list[Job] = []
+        with ThreadPoolExecutor(max_workers=16) as executor:
+            for batch in executor.map(_fetch_one, companies):
+                jobs.extend(batch)
         return jobs
 
-    # --- Greenhouse: /boards/{slug}/jobs -> {jobs: [{id,title,updated_at,absolute_url,location,content}]}
+    # --- Greenhouse: /boards/{slug}/jobs?content=true
     def _fetch_greenhouse(self, client, slug, display, cutoff) -> list[Job]:
         r = client.get(GREENHOUSE_URL.format(slug=slug))
         if r.status_code != 200:
@@ -139,6 +160,8 @@ class ATSConnector(BaseConnector):
                 continue
             cats = item.get("categories") or {}
             location = cats.get("location", "") or "Remoto"
+            workplace = str(item.get("workplaceType") or "").lower()
+            is_remote = workplace == "remote" or "remote" in location.lower()
             out.append(
                 Job(
                     source=self.name,
@@ -150,7 +173,7 @@ class ATSConnector(BaseConnector):
                     posted_at=posted,
                     apply_url=url,
                     description=item.get("descriptionPlain", "") or "",
-                    remote="remote" in location.lower(),
+                    remote=is_remote,
                 )
             )
         return out
@@ -181,6 +204,106 @@ class ATSConnector(BaseConnector):
                     apply_url=url,
                     description=item.get("descriptionPlain", "") or "",
                     remote=item.get("isRemote", True) or "remote" in location.lower(),
+                )
+            )
+        return out
+
+    # --- Workable: {jobs: [{title, shortcode, telecommuting, url, published_on, country, locations}]}
+    def _fetch_workable(self, client, slug, display, cutoff) -> list[Job]:
+        r = client.get(WORKABLE_URL.format(slug=slug))
+        if r.status_code != 200:
+            return []
+        out: list[Job] = []
+        for item in (r.json().get("jobs") or []):
+            posted = _to_dt(item.get("published_on") or item.get("created_at"))
+            if posted is None or posted < cutoff:
+                continue
+            url = item.get("url") or item.get("shortlink") or item.get("application_url") or ""
+            if not url:
+                continue
+            loc_parts = []
+            if item.get("city"):
+                loc_parts.append(str(item["city"]))
+            if item.get("country"):
+                loc_parts.append(str(item["country"]))
+            for extra_loc in (item.get("locations") or []):
+                if isinstance(extra_loc, dict) and extra_loc.get("country"):
+                    c = str(extra_loc["country"])
+                    if c not in loc_parts:
+                        loc_parts.append(c)
+            is_remote = bool(item.get("telecommuting"))
+            location = ", ".join(loc_parts) if loc_parts else ("Remote" if is_remote else "")
+            if is_remote and "remote" not in location.lower():
+                location = f"Remote - {location}" if location else "Remote"
+            tags = [
+                str(t)
+                for t in (
+                    item.get("department"),
+                    item.get("function"),
+                    item.get("employment_type"),
+                    item.get("experience"),
+                )
+                if t
+            ]
+            out.append(
+                Job(
+                    source=self.name,
+                    external_id=f"workable-{slug}-{item.get('shortcode') or url}",
+                    title=item.get("title", ""),
+                    company=display,
+                    location=location or "Remote",
+                    tags=tags,
+                    posted_at=posted,
+                    apply_url=url,
+                    description=f"{item.get('department', '')} {item.get('function', '')} {item.get('experience', '')}".strip(),
+                    remote=is_remote,
+                )
+            )
+        return out
+
+    # --- SmartRecruiters: {content: [{id, name, releasedDate, location, function, experienceLevel}]}
+    def _fetch_smartrecruiters(self, client, slug, display, cutoff) -> list[Job]:
+        r = client.get(SMARTRECRUITERS_URL.format(slug=slug))
+        if r.status_code != 200:
+            return []
+        out: list[Job] = []
+        for item in (r.json().get("content") or []):
+            posted = _to_dt(item.get("releasedDate"))
+            if posted is None or posted < cutoff:
+                continue
+            job_id = item.get("id")
+            if not job_id:
+                continue
+            url = f"https://jobs.smartrecruiters.com/{slug}/{job_id}"
+            loc_obj = item.get("location") or {}
+            city = loc_obj.get("city") or ""
+            country = loc_obj.get("country") or ""
+            is_remote = bool(loc_obj.get("remote")) or "remote" in f"{city} {item.get('name', '')}".lower()
+            loc_parts = [p for p in (city, country.upper() if country else "") if p]
+            location = ", ".join(loc_parts) or "Remote"
+            if is_remote and "remote" not in location.lower():
+                location = f"Remote - {location}"
+            tags = [
+                str(t)
+                for t in (
+                    (item.get("function") or {}).get("label"),
+                    (item.get("experienceLevel") or {}).get("label"),
+                    (item.get("typeOfEmployment") or {}).get("label"),
+                )
+                if t
+            ]
+            out.append(
+                Job(
+                    source=self.name,
+                    external_id=f"sr-{slug}-{job_id}",
+                    title=item.get("name", ""),
+                    company=display,
+                    location=location,
+                    tags=tags,
+                    posted_at=posted,
+                    apply_url=url,
+                    description=" ".join(tags),
+                    remote=is_remote,
                 )
             )
         return out

@@ -1,0 +1,238 @@
+# Perfil estructurado dual-track del candidato para AI Match + Career-Ops.
+# Sincronizado con los 2 CVs reales de Andres Caicedo (Full-Stack + E-Commerce & AI Automation).
+
+candidate:
+  name: "Andres Caicedo"
+  first_name: "Andres"
+  last_name: "Caicedo"
+  location: "Pasto, Colombia"
+  country: "Colombia"
+  city: "Pasto"
+  timezone: "COT (UTC-5 / EST-CST overlap)"
+  years_experience: 7
+  email: "jeshua8es@gmail.com"
+  phone: "+57 301 470 2909"
+  linkedin: "https://www.linkedin.com/in/andres-caicedo-347170221"
+  github: "https://github.com/jeshua8es"
+  english_level: "C1 - Full Professional Proficiency"
+  compensation:
+    currency: "USD"
+    fullstack_min_monthly_usd: 3000
+    ecommerce_min_monthly_usd: 1500
+  summary: >
+    Full-Stack Software Engineer and E-Commerce Data & AI Automation Engineer with 7+ years
+    of experience architecting, scaling, and leading mission-critical web applications,
+    automated high-volume CSV/data ingestion and rule-based validation engines (250+ functions,
+    >90% error reduction), Shopify/WordPress multi-channel e-commerce integrations (99.9%
+    sync accuracy, 45% faster page loads), and AI automation workflows (ChatGPT/Claude APIs,
+    n8n, Make). Core stack: PHP/Laravel, Python/Django, JavaScript (ES6+), Vue.js, React.js,
+    PostgreSQL, MySQL, ASP.NET MVC, Shopify API, WordPress, RESTful APIs, and JWT.
+    Proven Tech Lead mentoring teams of up to 10 engineers and specialists with 99.9% uptime.
+
+target_roles:
+  high_priority:
+    - "senior full-stack"
+    - "senior fullstack"
+    - "senior full stack"
+    - "full-stack developer"
+    - "fullstack developer"
+    - "full stack developer"
+    - "full-stack engineer"
+    - "fullstack engineer"
+    - "full stack engineer"
+    - "software architect"
+    - "solutions architect"
+    - "tech lead"
+    - "technical lead"
+    - "staff engineer"
+    - "staff software engineer"
+    - "lead software engineer"
+    - "lead developer"
+    - "senior software engineer"
+    - "senior backend"
+    - "senior frontend"
+    - "senior web developer"
+    - "laravel developer"
+    - "django developer"
+    - "python engineer"
+    - "python developer"
+    - "php developer"
+    - "shopify developer"
+    - "shopify engineer"
+    - "ecommerce engineer"
+    - "e-commerce engineer"
+    - "ecommerce developer"
+    - "e-commerce developer"
+    - "ai automation engineer"
+    - "ai automation developer"
+    - "automation engineer"
+    - "workflow automation"
+    - "n8n"
+  medium_priority:
+    - "software engineer"
+    - "software developer"
+    - "backend engineer"
+    - "frontend engineer"
+    - "web developer"
+    - "data engineer"
+    - "data pipeline"
+    - "data automation"
+    - "ai engineer"
+    - "applied ai"
+    - "platform engineer"
+    - "engineering manager"
+    - "wordpress developer"
+    - "woocommerce"
+    - "growth engineer"
+    - "cro engineer"
+    - "technical seo"
+    - "marketing engineer"
+    - "integration engineer"
+
+skills:
+  # Tier 1: Stack Full-Stack principal
+  core:
+    "PHP / Laravel": ["php", "laravel", "eloquent", "symfony"]
+    "Python / Django": ["python", "django", "fastapi", "flask"]
+    "JavaScript / TS": ["typescript", "javascript", "es6", "ecmascript"]
+    "React": ["react", "reactjs", "react.js", "next.js", "nextjs"]
+    "Vue.js": ["vue", "vuejs", "vue.js", "nuxt", "nuxt.js"]
+    "SQL / PostgreSQL / MySQL": ["postgresql", "postgres", "mysql", "mariadb", "sql", "relational database", "rds", "query optimization"]
+    "Arquitectura / Tech Lead": ["software architect", "system design", "microservices", "architecture", "tech lead", "technical lead", "scalable", "engineering manager", "monolith"]
+    "Data / Pipelines / Audit": ["data pipeline", "data ingestion", "etl", "analytics", "data validation", "reporting", "asynchronous", "csv", "rules engine", "kpi"]
+
+  # Tier 2: Stack complementario y AI Automation
+  secondary:
+    "AI / LLM / Automation": ["chatgpt", "claude", "openai", "anthropic", "llm", "n8n", "make.com", "integromat", "zapier", "ai automation", "workflow automation", "prompt engineering", "rag", "langchain", "artificial intelligence"]
+    "APIs / REST / JWT": ["rest api", "restful", "graphql", "api design", "webhooks", "jwt", "api integration", "catalog sync"]
+    "Node.js": ["node.js", "nodejs", "express", "nestjs"]
+    "ASP.NET / MVC": ["asp.net", "dotnet", ".net", "mvc", "filemaker"]
+    "Cloud / DevOps / Agile": ["aws", "gcp", "google cloud", "azure", "docker", "kubernetes", "ci/cd", "git", "jira", "scrum"]
+    "Healthcare / Gov / Retail": ["healthcare", "healthtech", "hipaa", "compliance", "enterprise", "fintech", "saas", "b2b", "retail", "pos"]
+    "Async / Queues": ["redis", "celery", "rabbitmq", "kafka", "queue", "worker"]
+
+  # Tier 3: Track E-Commerce, Shopify, Growth & CRO
+  ecommerce_marketing:
+    "Shopify / API / Liquid": ["shopify", "shopify plus", "shopify api", "liquid", "catalog synchronization", "inventory sync"]
+    "WordPress / WooCommerce": ["wordpress", "woocommerce", "wp"]
+    "Payment Gateways / CRO": ["payment gateway", "stripe", "checkout", "cro", "conversion rate", "conversion optimization", "unit economics", "d2c", "dtc"]
+    "SEO / Ads / Analytics": ["seo", "technical seo", "google search console", "google ads", "meta ads", "organic growth", "indexing", "hubspot", "crm", "klaviyo", "programmatic copywriting"]
+
+# Reglas de clasificacion de Track CV (Full-Stack vs E-Commerce & AI Automation)
+track_signals:
+  ecommerce_ai:
+    - "shopify"
+    - "woocommerce"
+    - "wordpress"
+    - "e-commerce"
+    - "ecommerce"
+    - "d2c"
+    - "dtc"
+    - "checkout"
+    - "payment gateway"
+    - "cro"
+    - "conversion rate"
+    - "seo"
+    - "google ads"
+    - "search console"
+    - "catalog"
+    - "merchandising"
+    - "n8n"
+    - "make.com"
+    - "zapier"
+    - "ai automation"
+    - "workflow automation"
+    - "chatgpt"
+    - "claude api"
+    - "copywriting"
+    - "klaviyo"
+    - "growth engineer"
+    - "marketing engineer"
+    - "retail data"
+  fullstack:
+    - "full-stack"
+    - "fullstack"
+    - "full stack"
+    - "laravel"
+    - "php"
+    - "django"
+    - "python"
+    - "vue"
+    - "react"
+    - "postgresql"
+    - "mysql"
+    - "backend"
+    - "frontend"
+    - "software engineer"
+    - "software developer"
+    - "tech lead"
+    - "architect"
+    - "asp.net"
+    - "rest api"
+    - "microservices"
+
+seniority_boost:
+  positive: ["senior", "sr.", "sr ", "lead", "staff", "principal", "architect", "mid-senior", "mid/senior", "5+ years", "6+ years", "7+ years", "4+ years", "manager"]
+  negative: ["intern", "internship", "practicante", "pasante", "trainee", "entry level", "entry-level", "junior only", "new grad"]
+
+us_market_signals:
+  - "united states"
+  - "u.s."
+  - "us-based"
+  - "us company"
+  - "us clients"
+  - "us startup"
+  - "usa"
+  - "usd"
+  - "$"
+  - "est"
+  - "eastern time"
+  - "cst"
+  - "pst"
+  - "us time zone"
+  - "us timezone"
+  - "americas"
+  - "nearshore"
+  - "deel"
+  - "remote.com"
+  - "oyster"
+  - "rippling"
+  - "contractor"
+  - "b2b"
+  - "silicon valley"
+  - "san francisco"
+  - "new york"
+  - "austin"
+  - "miami"
+  - "seattle"
+
+us_only_traps:
+  - "us citizens only"
+  - "u.s. citizens only"
+  - "us citizen only"
+  - "must be a us citizen"
+  - "must be a u.s. citizen"
+  - "must reside in the us"
+  - "must reside in the u.s."
+  - "must reside in the united states"
+  - "must be located in the us"
+  - "must be located in the united states"
+  - "must be based in the us"
+  - "must be based in the united states"
+  - "us residents only"
+  - "u.s. residents only"
+  - "us-based only"
+  - "united states only"
+  - "usa only"
+  - "only in the us"
+  - "only in the united states"
+  - "w2 only"
+  - "w-2 only"
+  - "no visa sponsorship"
+  - "without sponsorship"
+  - "authorized to work in the united states"
+  - "authorized to work in the us"
+  - "us work authorization required"
+  - "security clearance"
+  - "ts/sci"
+  - "active secret clearance"

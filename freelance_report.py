@@ -15,16 +15,23 @@ def generate_freelance_report(projects: list[dict], output_dir: str = ".") -> st
         if verify_link(project["apply_url"]):
             project["autofill_url"] = f"/autofill?url={quote(project['apply_url'], safe='')}"
             verified_projects.append(project)
-    verified_projects.sort(key=lambda project: project["priority_score"], reverse=True)
+    # Orden por recencia: primero lo publicado mas recientemente (menor rango de horas),
+    # como en el reporte unificado. A igual fecha de publicacion gana el mayor score.
+    verified_projects.sort(
+        key=lambda project: (project.get("posted_at") or "9999-12-31 23:59",
+                             -project["priority_score"])
+    )
 
     environment = Environment(loader=FileSystemLoader(os.path.dirname(__file__)), autoescape=True)
     template = environment.get_template("freelance_report_template.html")
     employment_report_name = f"report_{datetime.now().strftime('%Y-%m-%d')}.html"
+    _, freelance_platforms, staffing_platforms = report_platforms()
     html = template.render(
         projects=verified_projects,
         generated_at=datetime.now().strftime("%Y-%m-%d %H:%M"),
         employment_report_name=employment_report_name,
-        platforms=report_platforms()[1],
+        platforms=freelance_platforms,
+        staffing_platforms=staffing_platforms,
     )
 
     os.makedirs(output_dir, exist_ok=True)

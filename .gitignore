@@ -6,9 +6,13 @@ __pycache__/
 # Perfiles de navegador (Playwright / Chrome) — recreados en cada autofill
 fase2_autofill/chrome_profile/
 fase2_autofill/chrome_profile_pw/
+fase2_autofill/.autofill_bridge.json
+fase2_autofill/*.tmp
 
-# Datos personales del usuario (autofill)
+# Datos personales del usuario (autofill) y secretos locales
 fase2_autofill/profile_data.json
+.env
+*.env.local
 
 # Bases de datos y cache en runtime
 *.db

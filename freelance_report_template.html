@@ -210,6 +210,27 @@
             {% endfor %}
         </ul>
     </section>
+
+    <section class="platform-directory">
+        <h2>Agencias de staffing LATAM</h2>
+        <p>Redes de talento y reclutadoras con alta contratación LatAm (BairesDev, Revelo, BEON.tech, Toptal, Andela, Talently, LatamCent, TECLA y nearshore).</p>
+        <ul class="platform-list">
+            {% for platform in staffing_platforms if platform.category == 'Agencias de staffing LATAM' %}
+            <li><a class="manual-latam" href="{{ platform.url }}" target="_blank" rel="noopener noreferrer">{{ platform.name }} (búsqueda manual LATAM)</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="platform-directory">
+        <h2>Agencias de staffing ecommerce y marketing</h2>
+        <p>Staffing y marketplaces especializados en e-commerce (Shopify, Amazon, D2C) y marketing digital, varios con contratación LatAm.</p>
+        <ul class="platform-list">
+            {% for platform in staffing_platforms if platform.category == 'Staffing ecommerce y marketing' %}
+            <li><a class="manual-latam" href="{{ platform.url }}" target="_blank" rel="noopener noreferrer">{{ platform.name }} (búsqueda manual LATAM)</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
 </body>
 
 </html>

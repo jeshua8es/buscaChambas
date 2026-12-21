@@ -67,7 +67,44 @@ companies:
   - { ats: greenhouse, slug: stackadapt, name: StackAdapt }
   - { ats: greenhouse, slug: twitch, name: Twitch }
   - { ats: greenhouse, slug: zwift, name: Zwift }
+  - { ats: greenhouse, slug: algolia, name: Algolia }
   - { ats: greenhouse, slug: builder, name: Builder.ai }
+  - { ats: greenhouse, slug: turing, name: Turing }
+  # --- Greenhouse US/LATAM expansion (verificados) ---
+  - { ats: greenhouse, slug: airbnb, name: Airbnb }
+  - { ats: greenhouse, slug: anthropic, name: Anthropic }
+  - { ats: greenhouse, slug: attentive, name: Attentive }
+  - { ats: greenhouse, slug: bold, name: Bold }
+  - { ats: greenhouse, slug: braze, name: Braze }
+  - { ats: greenhouse, slug: carta, name: Carta }
+  - { ats: greenhouse, slug: caylent, name: Caylent }
+  - { ats: greenhouse, slug: contentful, name: Contentful }
+  - { ats: greenhouse, slug: descript, name: Descript }
+  - { ats: greenhouse, slug: doordashusa, name: DoorDash }
+  - { ats: greenhouse, slug: faire, name: Faire }
+  - { ats: greenhouse, slug: grafanalabs, name: Grafana Labs }
+  - { ats: greenhouse, slug: intercom, name: Intercom }
+  - { ats: greenhouse, slug: klaviyo, name: Klaviyo }
+  - { ats: greenhouse, slug: mercury, name: Mercury }
+  - { ats: greenhouse, slug: mixpanel, name: Mixpanel }
+  - { ats: greenhouse, slug: modernhealth, name: Modern Health }
+  - { ats: greenhouse, slug: mongodb, name: MongoDB }
+  - { ats: greenhouse, slug: netlify, name: Netlify }
+  - { ats: greenhouse, slug: newrelic, name: New Relic }
+  - { ats: greenhouse, slug: offerup, name: OfferUp }
+  - { ats: greenhouse, slug: oscar, name: Oscar Health }
+  - { ats: greenhouse, slug: pagerduty, name: PagerDuty }
+  - { ats: greenhouse, slug: pinterest, name: Pinterest }
+  - { ats: greenhouse, slug: planetscale, name: PlanetScale }
+  - { ats: greenhouse, slug: praxent, name: Praxent }
+  - { ats: greenhouse, slug: sezzle, name: Sezzle }
+  - { ats: greenhouse, slug: stabilityai, name: Stability AI }
+  - { ats: greenhouse, slug: stockx, name: StockX }
+  - { ats: greenhouse, slug: tailscale, name: Tailscale }
+  - { ats: greenhouse, slug: toast, name: Toast }
+  - { ats: greenhouse, slug: xai, name: xAI }
+  - { ats: greenhouse, slug: yotpo, name: Yotpo }
+  - { ats: greenhouse, slug: zscaler, name: Zscaler }
 
   # --- Ashby (verificados) ---
   - { ats: ashby, slug: openai, name: OpenAI }
@@ -84,6 +121,9 @@ companies:
   - { ats: ashby, slug: clerk, name: Clerk }
   - { ats: ashby, slug: render, name: Render }
   - { ats: ashby, slug: benchling, name: Benchling }
+  - { ats: ashby, slug: baseten, name: Baseten }
+  - { ats: ashby, slug: modal, name: Modal Labs }
+  - { ats: ashby, slug: resend, name: Resend }
   - { ats: ashby, slug: cohere, name: Cohere }
   - { ats: ashby, slug: column, name: Column }
   - { ats: ashby, slug: cursor, name: Cursor }
@@ -105,6 +145,38 @@ companies:
   - { ats: ashby, slug: sweep, name: Sweep }
   - { ats: ashby, slug: temporal, name: Temporal }
   - { ats: ashby, slug: zapier, name: Zapier }
+  # --- Ashby US/LATAM expansion (verificados) ---
+  - { ats: ashby, slug: addi, name: Addi }
+  - { ats: ashby, slug: airbyte, name: Airbyte }
+  - { ats: ashby, slug: anyscale, name: Anyscale }
+  - { ats: ashby, slug: apify, name: Apify }
+  - { ats: ashby, slug: ashby, name: Ashby }
+  - { ats: ashby, slug: attio, name: Attio }
+  - { ats: ashby, slug: canals, name: Canals }
+  - { ats: ashby, slug: character, name: Character.AI }
+  - { ats: ashby, slug: clickhouse, name: ClickHouse }
+  - { ats: ashby, slug: cognition, name: Cognition }
+  - { ats: ashby, slug: docker, name: Docker }
+  - { ats: ashby, slug: firecrawl, name: Firecrawl }
+  - { ats: ashby, slug: fireworks, name: Fireworks AI }
+  - { ats: ashby, slug: gorgias, name: Gorgias }
+  - { ats: ashby, slug: harvey, name: Harvey }
+  - { ats: ashby, slug: hex, name: Hex }
+  - { ats: ashby, slug: inngest, name: Inngest }
+  - { ats: ashby, slug: knock, name: Knock }
+  - { ats: ashby, slug: mintlify, name: Mintlify }
+  - { ats: ashby, slug: motherduck, name: MotherDuck }
+  - { ats: ashby, slug: n8n, name: n8n }
+  - { ats: ashby, slug: omni, name: Omni }
+  - { ats: ashby, slug: oyster, name: Oyster }
+  - { ats: ashby, slug: plaid, name: Plaid }
+  - { ats: ashby, slug: railway, name: Railway }
+  - { ats: ashby, slug: reacher, name: Reacher }
+  - { ats: ashby, slug: sanctuary, name: Sanctuary }
+  - { ats: ashby, slug: sentry, name: Sentry }
+  - { ats: ashby, slug: snowflake, name: Snowflake }
+  - { ats: ashby, slug: webflow, name: Webflow }
+  - { ats: ashby, slug: workos, name: WorkOS }
 
   # --- Lever (verificados) ---
   - { ats: lever, slug: toptal, name: Toptal }
@@ -112,3 +184,23 @@ companies:
   - { ats: lever, slug: sonatype, name: Sonatype }
   - { ats: lever, slug: spotify, name: Spotify }
   - { ats: lever, slug: yuno, name: Yuno }
+  - { ats: lever, slug: kavak, name: Kavak }
+  - { ats: lever, slug: outreach, name: Outreach }
+  - { ats: lever, slug: palantir, name: Palantir }
+  - { ats: lever, slug: ro, name: Ro }
+  - { ats: lever, slug: veeva, name: Veeva Systems }
+  - { ats: lever, slug: wealthfront, name: Wealthfront }
+  - { ats: lever, slug: zoox, name: Zoox }
+
+  # --- Workable (US / nearshore LATAM verificados) ---
+  - { ats: workable, slug: devsu, name: Devsu }
+  - { ats: workable, slug: pavago, name: Pavago }
+  - { ats: workable, slug: tuxcare, name: TuxCare }
+  - { ats: workable, slug: zipdev, name: Zipdev }
+
+  # --- SmartRecruiters (globales / EE. UU. verificados) ---
+  - { ats: smartrecruiters, slug: Wise, name: Wise }
+  - { ats: smartrecruiters, slug: ServiceNow, name: ServiceNow }
+  - { ats: smartrecruiters, slug: Experian, name: Experian }
+  - { ats: smartrecruiters, slug: Devoteam, name: Devoteam }
+  - { ats: smartrecruiters, slug: BoschGroup, name: Bosch }

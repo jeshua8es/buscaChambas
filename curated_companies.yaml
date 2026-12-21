@@ -131,3 +131,255 @@ companies:
   - name: "Caylent"
     aliases: ["caylent"]
     boost_weight: 0.75
+  - name: "BEON.tech"
+    aliases: ["beon.tech", "beon tech", "beontech", "beon"]
+    boost_weight: 0.85
+  - name: "Talently"
+    aliases: ["talently"]
+    boost_weight: 0.8
+  - name: "LatamCent"
+    aliases: ["latamcent", "latam cent"]
+    boost_weight: 0.8
+  - name: "Tecla.io"
+    aliases: ["tecla.io", "tecla", "tecla labs"]
+    boost_weight: 0.8
+  - name: "MarketerHire"
+    aliases: ["marketerhire", "marketer hire"]
+    boost_weight: 0.75
+  - name: "GrowthAssistant"
+    aliases: ["growthassistant", "growth assistant"]
+    boost_weight: 0.75
+  - name: "Storetasker"
+    aliases: ["storetasker"]
+    boost_weight: 0.7
+  - name: "HeyCarson"
+    aliases: ["heycarson", "hey carson"]
+    boost_weight: 0.7
+  - name: "Somewhere"
+    aliases: ["somewhere.com", "support shepherd", "somewhere (support shepherd)"]
+    boost_weight: 0.7
+  - name: "TalentPop"
+    aliases: ["talentpop", "talent pop"]
+    boost_weight: 0.7
+  - name: "CrewBloom"
+    aliases: ["crewbloom", "crew bloom"]
+    boost_weight: 0.7
+  - name: "PartnerHero"
+    aliases: ["partnerhero", "partner hero"]
+    boost_weight: 0.7
+  - name: "SupportNinja"
+    aliases: ["supportninja", "support ninja"]
+    boost_weight: 0.7
+  - name: "ModSquad"
+    aliases: ["modsquad", "mod squad"]
+    boost_weight: 0.7
+  - name: "Peak Support"
+    aliases: ["peak support", "peaksupport"]
+    boost_weight: 0.65
+  - name: "Wing Assistant"
+    aliases: ["wing assistant", "wingassistant"]
+    boost_weight: 0.65
+  - name: "Virtual Latinos"
+    aliases: ["virtuallatinos", "virtual latinos"]
+    boost_weight: 0.7
+  - name: "Remotely Talents"
+    aliases: ["remotely talents", "remotelytalents"]
+    boost_weight: 0.7
+  - name: "Activate Talent"
+    aliases: ["activate talent", "activatetalent"]
+    boost_weight: 0.7
+  - name: "Micro1"
+    aliases: ["micro1", "micro1.ai"]
+    boost_weight: 0.7
+  - name: "Pavago"
+    aliases: ["pavago"]
+    boost_weight: 0.65
+  - name: "Upstack"
+    aliases: ["upstack"]
+    boost_weight: 0.65
+  - name: "Mayple"
+    aliases: ["mayple"]
+    boost_weight: 0.65
+  - name: "FullStack Labs"
+    aliases: ["fullstack labs", "fullstacklabs", "fullstack"]
+    boost_weight: 0.90
+  - name: "Simera"
+    aliases: ["simera", "simera.io"]
+    boost_weight: 0.85
+  - name: "HireLatam"
+    aliases: ["hirelatam", "hire latam"]
+    boost_weight: 0.85
+  - name: "Framework Science"
+    aliases: ["framework science", "frameworkscience"]
+    boost_weight: 0.85
+  - name: "Webcreek"
+    aliases: ["webcreek"]
+    boost_weight: 0.85
+  - name: "Rootstrap"
+    aliases: ["rootstrap"]
+    boost_weight: 0.85
+  - name: "Gorilla Logic"
+    aliases: ["gorilla logic", "gorillalogic"]
+    boost_weight: 0.85
+  - name: "Avenue Code"
+    aliases: ["avenue code", "avenuecode"]
+    boost_weight: 0.85
+  - name: "Clevertech"
+    aliases: ["clevertech"]
+    boost_weight: 0.85
+  - name: "X-Team"
+    aliases: ["x-team", "xteam"]
+    boost_weight: 0.85
+  - name: "Strider"
+    aliases: ["strider", "onstrider"]
+    boost_weight: 0.85
+  - name: "Terminal"
+    aliases: ["terminal", "terminal.io"]
+    boost_weight: 0.85
+  - name: "Uplers"
+    aliases: ["uplers"]
+    boost_weight: 0.80
+  - name: "Remote Leverage"
+    aliases: ["remote leverage", "remoteleverage"]
+    boost_weight: 0.85
+  - name: "Parser"
+    aliases: ["parser", "parser digital"]
+    boost_weight: 0.80
+  - name: "CloudDevs"
+    aliases: ["clouddevs"]
+    boost_weight: 0.90
+  - name: "Interfell"
+    aliases: ["interfell"]
+    boost_weight: 0.90
+  - name: "Awana"
+    aliases: ["awana", "awana.io"]
+    boost_weight: 0.85
+  - name: "LatHire"
+    aliases: ["lathire"]
+    boost_weight: 0.85
+  - name: "Lumenalta"
+    aliases: ["lumenalta"]
+    boost_weight: 0.90
+  - name: "DaCodes"
+    aliases: ["dacodes"]
+    boost_weight: 0.85
+  - name: "Devsu"
+    aliases: ["devsu"]
+    boost_weight: 0.85
+  - name: "Zipdev"
+    aliases: ["zipdev"]
+    boost_weight: 0.85
+  - name: "Praxent"
+    aliases: ["praxent"]
+    boost_weight: 0.85
+  - name: "Distillery"
+    aliases: ["distillery"]
+    boost_weight: 0.85
+  - name: "Jalasoft"
+    aliases: ["jalasoft"]
+    boost_weight: 0.80
+  - name: "Zemoga"
+    aliases: ["zemoga"]
+    boost_weight: 0.85
+  - name: "Wizeline"
+    aliases: ["wizeline"]
+    boost_weight: 0.85
+  - name: "AgileEngine"
+    aliases: ["agileengine"]
+    boost_weight: 0.85
+  - name: "HatchWorks"
+    aliases: ["hatchworks"]
+    boost_weight: 0.85
+  - name: "Koombea"
+    aliases: ["koombea"]
+    boost_weight: 0.85
+  - name: "Azumo"
+    aliases: ["azumo"]
+    boost_weight: 0.85
+  - name: "Sezzle"
+    aliases: ["sezzle"]
+    boost_weight: 0.80
+  - name: "OfferUp"
+    aliases: ["offerup"]
+    boost_weight: 0.80
+  - name: "Addi"
+    aliases: ["addi"]
+    boost_weight: 0.85
+  - name: "Reacher"
+    aliases: ["reacher"]
+    boost_weight: 0.80
+  - name: "Savvy Wealth"
+    aliases: ["savvy wealth", "savvywealth"]
+    boost_weight: 0.80
+  - name: "Canals"
+    aliases: ["canals"]
+    boost_weight: 0.80
+  - name: "Stripe"
+    aliases: ["stripe"]
+    boost_weight: 0.80
+  - name: "Anthropic"
+    aliases: ["anthropic"]
+    boost_weight: 0.80
+  - name: "OpenAI"
+    aliases: ["openai"]
+    boost_weight: 0.80
+  - name: "Vercel"
+    aliases: ["vercel"]
+    boost_weight: 0.80
+  - name: "Supabase"
+    aliases: ["supabase"]
+    boost_weight: 0.80
+  - name: "PostHog"
+    aliases: ["posthog"]
+    boost_weight: 0.80
+  - name: "Linear"
+    aliases: ["linear"]
+    boost_weight: 0.80
+  - name: "Cloudflare"
+    aliases: ["cloudflare"]
+    boost_weight: 0.80
+  - name: "Datadog"
+    aliases: ["datadog"]
+    boost_weight: 0.80
+  - name: "ClickHouse"
+    aliases: ["clickhouse"]
+    boost_weight: 0.80
+  - name: "Snowflake"
+    aliases: ["snowflake"]
+    boost_weight: 0.80
+  - name: "Plaid"
+    aliases: ["plaid"]
+    boost_weight: 0.80
+  - name: "Oyster"
+    aliases: ["oyster", "oyster hr", "oysterhr"]
+    boost_weight: 0.85
+  - name: "Webflow"
+    aliases: ["webflow"]
+    boost_weight: 0.80
+  - name: "Netlify"
+    aliases: ["netlify"]
+    boost_weight: 0.80
+  - name: "Sentry"
+    aliases: ["sentry"]
+    boost_weight: 0.80
+  - name: "Klaviyo"
+    aliases: ["klaviyo"]
+    boost_weight: 0.80
+  - name: "Intercom"
+    aliases: ["intercom"]
+    boost_weight: 0.80
+  - name: "Airbnb"
+    aliases: ["airbnb"]
+    boost_weight: 0.80
+  - name: "DoorDash"
+    aliases: ["doordash"]
+    boost_weight: 0.80
+  - name: "Braze"
+    aliases: ["braze"]
+    boost_weight: 0.80
+  - name: "n8n"
+    aliases: ["n8n"]
+    boost_weight: 0.80
+  - name: "Wise"
+    aliases: ["wise"]
+    boost_weight: 0.80
