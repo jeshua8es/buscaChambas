@@ -279,4 +279,14 @@ companies:
   - { ats: ashby, slug: mimica, name: Mimica }
   - { ats: ashby, slug: wagmo, name: Wagmo }
   - { ats: ashby, slug: terminal, name: Terminal }
+  - { ats: ashby, slug: fullstory, name: Fullstory }
   - { ats: workable, slug: stackbuilders, name: Stack Builders }
+  - { ats: workable, slug: azumo, name: Azumo }
+  - { ats: workable, slug: lawnstarter, name: LawnStarter }
+  - { ats: greenhouse, slug: clara, name: Clara }
+  - { ats: greenhouse, slug: wizeline, name: Wizeline }
+  - { ats: greenhouse, slug: workwize, name: Workwize }
+  - { ats: greenhouse, slug: globalizationpartners, name: G-P }
+  - { ats: greenhouse, slug: storyblok, name: Storyblok }
+  - { ats: recruitee, slug: make, name: Make }
+  - { ats: recruitee, slug: mailerlite, name: MailerLite }

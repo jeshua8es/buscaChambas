@@ -28,7 +28,8 @@ class RemoteOKConnector(BaseConnector):
             response.raise_for_status()
             data = response.json()
 
-            cutoff = self.now_utc() - timedelta(hours=hours)
+            effective_hours = max(hours, 48)
+            cutoff = self.now_utc() - timedelta(hours=effective_hours)
             jobs: list[Job] = []
 
             for item in data:

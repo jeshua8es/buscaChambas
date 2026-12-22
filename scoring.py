@@ -395,6 +395,10 @@ def is_latam_eligible(job: Job) -> bool:
     if is_us_only_trap(f"{job.title} {job.description}", job.location):
         return False
 
+    # Si el TITULO explicita una restriccion de otro pais (ej. '(Remote, India)', '(UK Only)')
+    if re.search(r"\((?:remote[,\s-]*)?(?:india|uk|united kingdom|usa|us only|germany|poland|brazil|mexico|argentina|chile|spain|france|canada|australia)\)", (job.title or "").lower()):
+        return False
+
     # 2) Revisar primero job.location (sin dejar que una etiqueta genérica de búsqueda
     #    oculte un país restringido como 'Chile', 'Brazil', 'United States' o 'Thailand').
     loc_is_open = any(m in loc for m in _OPEN_LOCATION_MARKERS) or ("us-to-latam" in tags_txt)

@@ -4,11 +4,13 @@ Estas APIs NO requieren login y exponen las vacantes directas de empresas remote
 EE. UU. y agencias nearshore que contratan en Colombia/LatAm. Se consultan en paralelo con
 ThreadPoolExecutor para cubrir ~180 empresas en pocos segundos.
 """
+import html as html_lib
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import httpx
+from bs4 import BeautifulSoup
 
 from connectors.base import BaseConnector, Job
 
@@ -25,13 +27,25 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"
+GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
 LEVER_URL = "https://api.lever.co/v0/postings/{slug}?mode=json"
 ASHBY_URL = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 WORKABLE_URL = "https://apply.workable.com/api/v1/widget/accounts/{slug}"
 SMARTRECRUITERS_URL = "https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100"
+RECRUITEE_URL = "https://{slug}.recruitee.com/api/offers/"
 
-SUPPORTED_ATS = {"greenhouse", "lever", "ashby", "workable", "smartrecruiters"}
+SUPPORTED_ATS = {"greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"}
+
+
+def _clean_html(raw: str) -> str:
+    if not raw:
+        return ""
+    if "<" not in raw:
+        return raw[:4500]
+    try:
+        return BeautifulSoup(html_lib.unescape(raw), "html.parser").get_text(" ", strip=True)[:4500]
+    except Exception:
+        return raw[:4500]
 
 
 def load_ats_companies(path: str = CATALOG_PATH) -> list[dict]:
@@ -80,7 +94,11 @@ class ATSConnector(BaseConnector):
     name = "ats"
 
     def fetch_jobs(self, hours: int = 24) -> list[Job]:
-        cutoff = self.now_utc() - timedelta(hours=hours)
+        # Los ATS directos no republica todos los dias como bolsas con spam: usar ventana de
+        # hasta 7 dias (168h) captura startups activas entrevistando hoy; el orden maestro
+        # sigue priorizando primero las de <=2h-24h por bono de frescura.
+        effective_hours = max(hours, 168)
+        cutoff = self.now_utc() - timedelta(hours=effective_hours)
         companies = load_ats_companies()
         if not companies:
             return []
@@ -91,7 +109,7 @@ class ATSConnector(BaseConnector):
             display = company.get("name", slug)
             try:
                 with httpx.Client(
-                    timeout=10,
+                    timeout=12,
                     headers={"User-Agent": USER_AGENT},
                     follow_redirects=True,
                 ) as client:
@@ -105,6 +123,8 @@ class ATSConnector(BaseConnector):
                         return self._fetch_workable(client, slug, display, cutoff)
                     if ats == "smartrecruiters":
                         return self._fetch_smartrecruiters(client, slug, display, cutoff)
+                    if ats == "recruitee":
+                        return self._fetch_recruitee(client, slug, display, cutoff)
             except Exception as e:
                 print(f"[ats:{ats}] {slug} error: {str(e)[:80]}")
             return []
@@ -139,7 +159,7 @@ class ATSConnector(BaseConnector):
                     tags=[m.get("name", "") for m in (item.get("metadata") or []) if isinstance(m, dict)],
                     posted_at=posted,
                     apply_url=url,
-                    description=item.get("content", "") or "",
+                    description=_clean_html(item.get("content", "") or ""),
                     remote=True,
                 )
             )
@@ -191,7 +211,15 @@ class ATSConnector(BaseConnector):
             url = item.get("jobUrl") or item.get("applyUrl") or ""
             if not url:
                 continue
-            location = item.get("location", "") or "Remoto"
+            loc_parts = []
+            primary_loc = str(item.get("location") or "").strip()
+            if primary_loc:
+                loc_parts.append(primary_loc)
+            for sec in (item.get("secondaryLocations") or []):
+                sec_loc = str((sec or {}).get("location") or "").strip() if isinstance(sec, dict) else str(sec).strip()
+                if sec_loc and sec_loc not in loc_parts:
+                    loc_parts.append(sec_loc)
+            location = ", ".join(loc_parts) or "Remoto"
             out.append(
                 Job(
                     source=self.name,
@@ -199,11 +227,11 @@ class ATSConnector(BaseConnector):
                     title=item.get("title", ""),
                     company=display,
                     location=location,
-                    tags=[item.get("department", ""), item.get("team", "")],
+                    tags=[t for t in (item.get("department", ""), item.get("team", "")) if t],
                     posted_at=posted,
                     apply_url=url,
-                    description=item.get("descriptionPlain", "") or "",
-                    remote=item.get("isRemote", True) or "remote" in location.lower(),
+                    description=(item.get("descriptionPlain") or _clean_html(item.get("descriptionHtml") or ""))[:4500],
+                    remote=bool(item.get("isRemote", True)) or "remote" in location.lower(),
                 )
             )
         return out
@@ -304,6 +332,44 @@ class ATSConnector(BaseConnector):
                     apply_url=url,
                     description=" ".join(tags),
                     remote=is_remote,
+                )
+            )
+        return out
+
+    # --- Recruitee: {offers: [{id, title, location, remote, careers_url, created_at, description, requirements, tags}]}
+    def _fetch_recruitee(self, client, slug, display, cutoff) -> list[Job]:
+        r = client.get(RECRUITEE_URL.format(slug=slug))
+        if r.status_code != 200:
+            return []
+        out: list[Job] = []
+        for item in (r.json().get("offers") or []):
+            posted = _to_dt(item.get("published_at") or item.get("created_at"))
+            if posted is None or posted < cutoff:
+                continue
+            url = item.get("careers_apply_url") or item.get("careers_url") or ""
+            if not url:
+                continue
+            is_remote = bool(item.get("remote"))
+            loc_raw = str(item.get("location") or "").strip()
+            location = loc_raw or ("Worldwide" if is_remote else "")
+            if is_remote and not loc_raw:
+                location = "Worldwide"
+            raw_desc = f"{item.get('description') or ''} {item.get('requirements') or ''}"
+            tags = [str(t) for t in (item.get("tags") or []) if t]
+            if item.get("department"):
+                tags.append(str(item["department"]))
+            out.append(
+                Job(
+                    source=self.name,
+                    external_id=f"recruitee-{slug}-{item.get('id') or url}",
+                    title=str(item.get("title") or "").strip(),
+                    company=display,
+                    location=location or "Worldwide",
+                    tags=tags,
+                    posted_at=posted,
+                    apply_url=url,
+                    description=_clean_html(raw_desc),
+                    remote=is_remote or "remote" in location.lower(),
                 )
             )
         return out

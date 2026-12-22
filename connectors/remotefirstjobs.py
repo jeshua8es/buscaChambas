@@ -24,7 +24,8 @@ class RemoteFirstJobsConnector(BaseConnector):
     name = "remotefirstjobs"
 
     def fetch_jobs(self, hours: int = 24) -> list[Job]:
-        cutoff = self.now_utc() - timedelta(hours=hours)
+        effective_hours = max(hours, 72)
+        cutoff = self.now_utc() - timedelta(hours=effective_hours)
         jobs_by_id: dict[str, Job] = {}
 
         with httpx.Client(timeout=15, headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
