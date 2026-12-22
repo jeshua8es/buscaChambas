@@ -78,14 +78,17 @@ _ANTIBOT_DOMAINS = (
 )
 
 
-def verify_link(url: str, timeout: float = 5.0) -> bool:
+def verify_link(url: str, timeout: float = 5.0, client: httpx.Client | None = None) -> bool:
     try:
-        response = httpx.get(
-            url,
-            timeout=timeout,
-            follow_redirects=True,
-            headers={"User-Agent": _USER_AGENT},
-        )
+        if client is not None:
+            response = client.get(url, timeout=timeout)
+        else:
+            response = httpx.get(
+                url,
+                timeout=timeout,
+                follow_redirects=True,
+                headers={"User-Agent": _USER_AGENT},
+            )
         if response.status_code in _INCONCLUSIVE_STATUS_CODES:
             return True
         if 200 <= response.status_code <= 299:
@@ -117,8 +120,20 @@ def generate_report(
 
     # verify_links=False es para desarrollo/pruebas de UI: evita HTTP a cada oferta.
     if verify_links:
-        with ThreadPoolExecutor(max_workers=24) as executor:
-            link_statuses = list(executor.map(verify_link, (item["apply_url"] for item in pending_jobs)))
+        limits = httpx.Limits(max_connections=32, max_keepalive_connections=24)
+        with httpx.Client(
+            timeout=httpx.Timeout(5.0, connect=3.0),
+            follow_redirects=True,
+            headers={"User-Agent": _USER_AGENT},
+            limits=limits,
+        ) as shared_client:
+            with ThreadPoolExecutor(max_workers=24) as executor:
+                link_statuses = list(
+                    executor.map(
+                        lambda u: verify_link(u, timeout=5.0, client=shared_client),
+                        (item["apply_url"] for item in pending_jobs),
+                    )
+                )
     else:
         link_statuses = [True] * len(pending_jobs)
 

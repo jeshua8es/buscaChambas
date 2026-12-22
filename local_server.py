@@ -68,7 +68,7 @@ def _run_search_once(fast_mode: bool = False) -> None:
         cmd = [sys.executable, RUN_DAILY_SCRIPT, "--no-refresh-catalog", "--no-open"]
         if fast_mode:
             cmd.append("--fast")
-        subprocess.run(
+        proc = subprocess.run(
             cmd,
             cwd=BASE_DIR,
             capture_output=True,
@@ -76,6 +76,10 @@ def _run_search_once(fast_mode: bool = False) -> None:
             timeout=600,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
+        if proc.returncode != 0:
+            err_tail = (proc.stderr or proc.stdout or f"exit code {proc.returncode}").strip()[-300:]
+            with _refresh_lock:
+                _refresh_state["last_error"] = err_tail
     except Exception as error:  # noqa: BLE001
         with _refresh_lock:
             _refresh_state["last_error"] = str(error)[:300]

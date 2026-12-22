@@ -27,9 +27,8 @@ class HNHiringConnector(BaseConnector):
     name = "hn_hiring"
 
     def fetch_jobs(self, hours: int = 24) -> list[Job]:
-        # El hilo mensual recibe posts nuevos todo el mes; en ventana 24h ampliamos a 7 días
-        # para capturar startups recientes que aún están entrevistando activamente.
-        effective_hours = max(hours, 168)
+        # Ventana acotada a <=48h max en modo 24h para evitar vacantes viejas saturadas.
+        effective_hours = min(max(hours, 24), 48) if hours <= 24 else hours
         cutoff = self.now_utc() - timedelta(hours=effective_hours)
         jobs: list[Job] = []
 

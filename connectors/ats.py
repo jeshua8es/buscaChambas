@@ -6,11 +6,11 @@ ThreadPoolExecutor para cubrir ~180 empresas en pocos segundos.
 """
 import html as html_lib
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import httpx
-from bs4 import BeautifulSoup
 
 from connectors.base import BaseConnector, Job
 
@@ -27,7 +27,8 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
+GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"
+GREENHOUSE_JOB_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs/{job_id}"
 LEVER_URL = "https://api.lever.co/v0/postings/{slug}?mode=json"
 ASHBY_URL = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 WORKABLE_URL = "https://apply.workable.com/api/v1/widget/accounts/{slug}"
@@ -37,15 +38,17 @@ RECRUITEE_URL = "https://{slug}.recruitee.com/api/offers/"
 SUPPORTED_ATS = {"greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"}
 
 
+_TAG_RE = re.compile(r"<[^>]+>")
+_WS_RE = re.compile(r"\s+")
+
+
 def _clean_html(raw: str) -> str:
     if not raw:
         return ""
     if "<" not in raw:
         return raw[:4500]
-    try:
-        return BeautifulSoup(html_lib.unescape(raw), "html.parser").get_text(" ", strip=True)[:4500]
-    except Exception:
-        return raw[:4500]
+    text = html_lib.unescape(raw)
+    return _WS_RE.sub(" ", _TAG_RE.sub(" ", text)).strip()[:4500]
 
 
 def load_ats_companies(path: str = CATALOG_PATH) -> list[dict]:
@@ -94,53 +97,57 @@ class ATSConnector(BaseConnector):
     name = "ats"
 
     def fetch_jobs(self, hours: int = 24) -> list[Job]:
-        # Los ATS directos no republica todos los dias como bolsas con spam: usar ventana de
-        # hasta 7 dias (168h) captura startups activas entrevistando hoy; el orden maestro
-        # sigue priorizando primero las de <=2h-24h por bono de frescura.
-        effective_hours = max(hours, 168)
-        cutoff = self.now_utc() - timedelta(hours=effective_hours)
+        # Respetamos estrictamente la ventana solicitada (24h por defecto) para priorizar
+        # vacantes recien publicadas con pocos candidatos y mantener el Radar Rapido agil.
+        cutoff = self.now_utc() - timedelta(hours=hours)
         companies = load_ats_companies()
         if not companies:
             return []
 
-        def _fetch_one(company: dict) -> list[Job]:
+        def _fetch_one(client: httpx.Client, company: dict) -> list[Job]:
             ats = company["ats"]
             slug = company["slug"]
             display = company.get("name", slug)
             try:
-                with httpx.Client(
-                    timeout=12,
-                    headers={"User-Agent": USER_AGENT},
-                    follow_redirects=True,
-                ) as client:
-                    if ats == "greenhouse":
-                        return self._fetch_greenhouse(client, slug, display, cutoff)
-                    if ats == "lever":
-                        return self._fetch_lever(client, slug, display, cutoff)
-                    if ats == "ashby":
-                        return self._fetch_ashby(client, slug, display, cutoff)
-                    if ats == "workable":
-                        return self._fetch_workable(client, slug, display, cutoff)
-                    if ats == "smartrecruiters":
-                        return self._fetch_smartrecruiters(client, slug, display, cutoff)
-                    if ats == "recruitee":
-                        return self._fetch_recruitee(client, slug, display, cutoff)
+                if ats == "greenhouse":
+                    return self._fetch_greenhouse(client, slug, display, cutoff)
+                if ats == "lever":
+                    return self._fetch_lever(client, slug, display, cutoff)
+                if ats == "ashby":
+                    return self._fetch_ashby(client, slug, display, cutoff)
+                if ats == "workable":
+                    return self._fetch_workable(client, slug, display, cutoff)
+                if ats == "smartrecruiters":
+                    return self._fetch_smartrecruiters(client, slug, display, cutoff)
+                if ats == "recruitee":
+                    return self._fetch_recruitee(client, slug, display, cutoff)
             except Exception as e:
                 print(f"[ats:{ats}] {slug} error: {str(e)[:80]}")
             return []
 
         jobs: list[Job] = []
-        with ThreadPoolExecutor(max_workers=16) as executor:
-            for batch in executor.map(_fetch_one, companies):
-                jobs.extend(batch)
+        # Un solo httpx.Client compartido reutiliza el contexto SSL y conexiones HTTP keep-alive
+        # (en Windows evita recargar el almacen de certificados 200+ veces, bajando de >90s a ~8s).
+        limits = httpx.Limits(max_connections=32, max_keepalive_connections=24)
+        with httpx.Client(
+            timeout=httpx.Timeout(8.0, connect=4.0),
+            headers={"User-Agent": USER_AGENT},
+            follow_redirects=True,
+            limits=limits,
+        ) as shared_client:
+            with ThreadPoolExecutor(max_workers=24) as executor:
+                for batch in executor.map(lambda c: _fetch_one(shared_client, c), companies):
+                    jobs.extend(batch)
         return jobs
 
-    # --- Greenhouse: /boards/{slug}/jobs?content=true
+    # --- Greenhouse: 2 fases para velocidad 50x sin perder el JD completo.
+    # 1) Listado ligero /boards/{slug}/jobs (sin ?content=true: ~20KB en vez de 10MB).
+    # 2) Solo para las vacantes frescas (<=cutoff), trae el JD individual /jobs/{id}.
     def _fetch_greenhouse(self, client, slug, display, cutoff) -> list[Job]:
         r = client.get(GREENHOUSE_URL.format(slug=slug))
         if r.status_code != 200:
             return []
-        out: list[Job] = []
+        fresh_items = []
         for item in r.json().get("jobs", []):
             posted = _to_dt(item.get("updated_at") or item.get("created_at"))
             if posted is None or posted < cutoff:
@@ -148,18 +155,35 @@ class ATSConnector(BaseConnector):
             url = item.get("absolute_url", "")
             if not url:
                 continue
+            fresh_items.append((item, posted, url))
+
+        out: list[Job] = []
+        for item, posted, url in fresh_items:
+            job_id = item.get("id")
+            content_raw = item.get("content") or ""
+            # Traer JD completo individual solo si no vino y si es de las frescas (max 15 por empresa).
+            if not content_raw and job_id and len(out) < 15:
+                try:
+                    detail = client.get(
+                        GREENHOUSE_JOB_URL.format(slug=slug, job_id=job_id),
+                        timeout=6,
+                    )
+                    if detail.status_code == 200:
+                        content_raw = detail.json().get("content") or ""
+                except Exception:
+                    pass
             location = (item.get("location") or {}).get("name", "") or "Remoto"
             out.append(
                 Job(
                     source=self.name,
-                    external_id=f"gh-{slug}-{item.get('id')}",
+                    external_id=f"gh-{slug}-{job_id}",
                     title=item.get("title", ""),
                     company=display,
                     location=location,
                     tags=[m.get("name", "") for m in (item.get("metadata") or []) if isinstance(m, dict)],
                     posted_at=posted,
                     apply_url=url,
-                    description=_clean_html(item.get("content", "") or ""),
+                    description=_clean_html(content_raw),
                     remote=True,
                 )
             )
