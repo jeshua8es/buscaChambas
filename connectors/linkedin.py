@@ -24,40 +24,36 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-# Búsquedas de desarrollo / ingeniería / arquitectura (ventana 24h)
+# Búsquedas de alta precisión elegibles desde Colombia/LATAM (evita roles con permiso local US/EU/UK/CA).
 DEV_QUERIES = (
-    # Empresas de EE. UU. buscando talento LATAM / Americas (alto salario USD)
-    ("software engineer LATAM", "United States", True),
-    ("full stack developer LATAM", "United States", True),
-    ("senior software engineer Latin America", "United States", True),
-    ("react OR typescript LATAM", "United States", True),
-    ("python OR django LATAM", "United States", True),
-    ("laravel OR php remote LATAM", "United States", True),
-    ("software architect remote LATAM", "United States", True),
-    # LATAM Remoto (posiciones globales abiertas a América Latina)
-    ("senior full stack developer remote", "Latin America", False),
+    # LATAM & Colombia Remoto (elegibilidad directa 100% para Colombia)
+    ("senior full stack OR product engineer remote", "Latin America", False),
     ("software engineer remote", "Latin America", False),
-    ("software architect OR tech lead remote", "Latin America", False),
-    ("python django developer remote", "Latin America", False),
-    ("laravel php developer remote", "Latin America", False),
-    ("react typescript developer remote", "Latin America", False),
-    ("shopify developer remote", "Latin America", False),
-    ("ecommerce developer OR shopify api remote", "United States", True),
-    ("ai automation OR n8n engineer remote", "Latin America", False),
-    ("ai automation engineer remote LATAM", "United States", True),
-    ("vue OR laravel developer remote", "Latin America", False),
-    # Colombia Remoto (empresas USA/globales con contratación directa en Colombia)
+    ("python OR django OR laravel remote", "Latin America", False),
+    ("ai automation OR applied ai OR n8n remote", "Latin America", False),
+    ("shopify OR ecommerce developer remote", "Latin America", False),
+    ("react OR vue OR typescript remote", "Latin America", False),
+    ("tech lead OR software architect remote", "Latin America", False),
     ("senior software engineer remote", "Colombia", False),
     ("full stack developer remote", "Colombia", False),
-    ("desarrollador full stack remoto", "Colombia", False),
-    ("python OR laravel remoto", "Colombia", False),
+    ("python OR laravel OR react remote", "Colombia", False),
+    ("desarrollador full stack OR backend remoto", "Colombia", False),
+    ("ai OR automation engineer remote", "Colombia", False),
+    # Empresas de EE. UU. / Europa / Canadá contratando EXPLICITAMENTE en LATAM / Worldwide
+    ("software engineer OR product engineer LATAM", "United States", True),
+    ("full stack developer LATAM", "United States", True),
+    ("ai automation OR python LATAM", "United States", True),
+    ("laravel OR shopify remote LATAM", "United States", True),
+    ("software engineer remote LATAM OR worldwide", "European Union", True),
+    ("full stack OR product engineer remote LATAM OR worldwide", "Canada", True),
+    ("full stack OR ai engineer remote", "Worldwide", False),
 )
 
-# Búsquedas enfocadas al canal Marketing (usadas en la segunda pasada de ventana amplia)
+# Búsquedas enfocadas al canal Marketing / E-Commerce (usadas en la segunda pasada amplia)
 MARKETING_QUERIES = (
+    ("ecommerce shopify OR cro remote", "Latin America", False),
     ("digital marketing remote LATAM", "United States", True),
-    ("growth marketing remote", "Latin America", False),
-    ("ecommerce shopify remote", "Latin America", False),
+    ("growth marketing OR seo remote", "European Union", False),
     ("marketing digital remoto", "Colombia", False),
 )
 
@@ -88,7 +84,7 @@ class LinkedInConnector(BaseConnector):
         ) as client:
             consecutive_429 = 0
             for keyword, location, is_us_to_latam in queries:
-                if consecutive_429 >= 3:
+                if consecutive_429 >= 5:
                     print(
                         f"[linkedin] Rate-limit (429) persistente. Conservando {len(jobs)} ofertas recolectadas."
                     )
@@ -96,8 +92,8 @@ class LinkedInConnector(BaseConnector):
 
                 for start in range(0, MAX_PAGES * 25, 25):
                     try:
-                        # Pausa breve para reducir 429 y cosechar más páginas limpiamente.
-                        time.sleep(random.uniform(0.25, 0.55))
+                        # Pausa adaptativa para cosechar múltiples regiones sin disparar 429.
+                        time.sleep(random.uniform(0.45, 0.85))
                         response = client.get(
                             SEARCH_URL,
                             params={
@@ -165,10 +161,25 @@ class LinkedInConnector(BaseConnector):
                 continue
 
             tags = [fallback_location.strip()]
+            loc_low = (location or "").strip().lower()
+            title_low = title.lower()
+            explicit_latam_title = any(
+                k in title_low
+                for k in ("latam", "latin america", "colombia", "south america", "americas", "spanish", "worldwide", "nearshore")
+            )
+            broad_country_loc = loc_low in {
+                "united states", "latin america", "colombia", "worldwide", "americas", "remote", "",
+            }
             if is_us_to_latam:
-                tags.extend(["United States", "LATAM", "US-to-LATAM"])
-                if "latam" not in location.lower():
-                    location = f"{location} (USA -> LATAM)"
+                if explicit_latam_title or broad_country_loc:
+                    tags.extend(["United States", "LATAM", "US-to-LATAM"])
+                    if "latam" not in loc_low:
+                        location = f"{location} (USA -> LATAM)"
+                else:
+                    # Si la tarjeta especifica una ciudad de EE.UU. (ej. Santa Clara, CA) sin
+                    # mencionar LATAM en el titulo, NO la forzamos como US-to-LATAM para evitar
+                    # falsos positivos locales de EE.UU.
+                    tags.append("United States")
 
             seen.add(external_id)
             out.append(

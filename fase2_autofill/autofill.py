@@ -314,6 +314,44 @@ def _chrome_executable() -> str | None:
     return next((path for path in candidates if os.path.isfile(path)), None)
 
 
+def _field_label_text(field: Locator) -> str:
+    """Extrae el texto del <label> asociado (soporta React/Tailwind/AntD/MUI/ATS modernos)."""
+    try:
+        return (
+            field.evaluate(
+                """el => {
+                    const parts = [];
+                    if (el.labels && el.labels.length) {
+                        for (const l of el.labels) parts.push(l.innerText || '');
+                    }
+                    if (el.id) {
+                        const byFor = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+                        if (byFor) parts.push(byFor.innerText || '');
+                    }
+                    const labelledBy = el.getAttribute('aria-labelledby');
+                    if (labelledBy) {
+                        for (const lid of labelledBy.split(/\\s+/)) {
+                            const node = document.getElementById(lid);
+                            if (node) parts.push(node.innerText || '');
+                        }
+                    }
+                    const parent = el.closest('label, .field, .application-question, [class*="field"], [class*="form-item"], [class*="input-group"], [class*="FormControl"]');
+                    if (parent) {
+                        parts.push((parent.innerText || '').slice(0, 140));
+                    } else if (el.parentElement && el.parentElement.parentElement) {
+                        const gp = el.parentElement.parentElement;
+                        const gpText = (gp.innerText || '').trim();
+                        if (gpText.length <= 120) parts.push(gpText);
+                    }
+                    return parts.join(' ').toLowerCase();
+                }"""
+            )
+            or ""
+        )
+    except Exception:
+        return ""
+
+
 def _fill_frame_fields(
     frame: Frame,
     profile: dict,
@@ -336,44 +374,35 @@ def _fill_frame_fields(
         except Exception:
             continue
 
+    field_meta: list[tuple[Locator, str, str, str]] = []
     has_application_field = pdf_attached
-    if not has_application_field:
-        for field in visible_fields:
-            try:
-                field_type = (field.get_attribute("type") or "").lower()
-                attrs_text = _field_attrs_text(field)
-            except Exception:
-                continue
-            if field_type in {"email", "tel"} or re.search(
-                r"email|correo|phone|telefono|teléfono|first.?name|last.?name|linkedin|resume", attrs_text
-            ):
-                has_application_field = True
-                break
+    for field in visible_fields:
+        try:
+            field_type = (field.get_attribute("type") or "").lower()
+            attrs_text = _field_attrs_text(field)
+            label_txt = _field_label_text(field)
+            combined_attrs = f"{attrs_text} {label_txt}".strip()
+            field_meta.append((field, field_type, attrs_text, combined_attrs))
+        except Exception:
+            continue
+        if not has_application_field and (
+            field_type in {"email", "tel"}
+            or re.search(
+                r"email|correo|phone|telefono|teléfono|first.?name|last.?name|full.?name|linkedin|github|resume|cv",
+                combined_attrs,
+            )
+        ):
+            has_application_field = True
     if not has_application_field:
         return 0, pdf_attached
 
     filled = 0
     learned_fields = profile.setdefault("learned_fields", {})
-    for field in visible_fields:
+    for field, field_type, attrs_text, combined_attrs in field_meta:
         try:
             if field.get_attribute("data-local-autofill-tracked") == "true":
                 continue
             tag_name = field.evaluate("el => el.tagName.toLowerCase()")
-            field_type = (field.get_attribute("type") or "").lower() if tag_name == "input" else ""
-            attrs_text = _field_attrs_text(field)
-            # Anadir texto del label asociado para reconocer mejor preguntas abiertas del ATS
-            try:
-                label_txt = field.evaluate(
-                    """el => {
-                        const lbl = el.labels && el.labels[0] ? el.labels[0].innerText : '';
-                        const parent = el.closest('label, .field, .application-question, [class*="field"]');
-                        const pTxt = parent ? (parent.innerText || '').slice(0, 140) : '';
-                        return (lbl + ' ' + pTxt).toLowerCase();
-                    }"""
-                ) or ""
-            except Exception:
-                label_txt = ""
-            combined_attrs = f"{attrs_text} {label_txt}".strip()
             learned_key = _normalize_field_key(field)
             profile_key = _match_profile_key(attrs_text, field_type) or _match_profile_key(combined_attrs, field_type)
 
@@ -398,7 +427,11 @@ def _fill_frame_fields(
                     current_value = field.input_value().strip()
                 except Exception:
                     current_value = ""
-                if not current_value or _is_garbage_value(current_value, field_type, profile_key):
+                is_phone_prefix_only = (
+                    profile_key == "phone"
+                    and bool(re.match(r"^\+?\d{1,4}$", current_value))
+                )
+                if not current_value or is_phone_prefix_only or _is_garbage_value(current_value, field_type, profile_key):
                     field.fill(str(value))
                     filled += 1
             field.evaluate("el => el.dataset.localAutofillTracked = 'true'")

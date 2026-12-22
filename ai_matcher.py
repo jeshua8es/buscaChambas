@@ -40,14 +40,16 @@ _STOPWORDS = {
 
 _TOKEN_RE = re.compile(r"[a-z0-9+#\.]{2,}")
 
-# Fuentes predominantemente del mercado USA / startups internacionales remote-first.
+# Fuentes predominantemente internacionales (USA, Europa, UK, Canadá, Remote-First Global).
 _US_HEAVY_SOURCES = {
     "ats",
+    "hn_hiring",
+    "europe_tech",
     "remotefirstjobs",
-    "wwr",
     "remoteok",
     "himalayas",
     "remotive",
+    "arbeitnow",
     "rwfa",
     "4dayweek",
     "aidevboard",
@@ -151,16 +153,68 @@ _OFF_DOMAIN_TITLE_TRAPS = (
     "graphic designer",
     "ui/ux designer",
     "product designer",
+    "financial manager",
+    "finance manager",
+    "financial analyst",
+    "accountant",
+    "accounting",
+    "controller",
+    "treasury",
+    "tax manager",
+    "partnerships",
+    "business development",
+    "customer success",
+    "customer support",
+    "support specialist",
+    "legal counsel",
+    "attorney",
+    "lawyer",
+    "paralegal",
+    "human resources",
+    "people operations",
+    "hr manager",
+    "office manager",
+    "executive assistant",
+    "administrative assistant",
+    "supply chain",
+    "procurement",
+    "logistics manager",
+    "clinical",
+    "nurse",
+    "physician",
+    "medical director",
+    "pharmacist",
+)
+
+_ENGINEERING_TITLE_MARKERS = (
+    "engineer",
+    "developer",
+    "architect",
+    "programmer",
+    "full-stack",
+    "fullstack",
+    "full stack",
+    "backend",
+    "frontend",
+    "shopify",
+    "wordpress",
+    "automation",
+    "devops",
+    "tech lead",
+    "technical lead",
+    "software",
 )
 
 _DIRECT_APPLY_SOURCES = {
     "ats",
     "linkedin",
+    "hn_hiring",
+    "europe_tech",
     "remoteok",
-    "wwr",
     "himalayas",
     "getonbrd",
     "remotive",
+    "arbeitnow",
     "workingnomads",
     "jobspresso",
     "nodesk",
@@ -173,6 +227,7 @@ _DIRECT_APPLY_SOURCES = {
 }
 
 _PAID_CREDIT_SOURCES = {"freelancer", "truelancer", "peoplehour", "workana"}
+_PAYWALL_SOURCES = {"wwr"}
 
 
 def _tokenize(text: str) -> Counter[str]:
@@ -280,10 +335,10 @@ def parse_max_monthly_usd(salary_text: str) -> float | None:
 
 
 def get_salary_floor_usd(cv_track: str, profile: dict[str, Any] | None = None) -> int:
-    """Devuelve el piso salarial mensual en USD segun el track: Full-Stack $3000+, E-Commerce $1500+."""
+    """Devuelve el piso salarial mensual en USD segun el track: Product/Full-Stack $3500+, AI/E-Com $3000+."""
     cfg = ((profile or load_candidate_profile()).get("candidate") or {}).get("compensation") or {}
-    fs_min = int(cfg.get("fullstack_min_monthly_usd") or 3000)
-    ec_min = int(cfg.get("ecommerce_min_monthly_usd") or 1500)
+    fs_min = int(cfg.get("fullstack_min_monthly_usd") or 3500)
+    ec_min = int(cfg.get("ecommerce_min_monthly_usd") or 3000)
     return ec_min if cv_track in {"ecommerce", "hybrid"} else fs_min
 
 
@@ -311,10 +366,10 @@ def classify_cv_track(title_lower: str, full_text: str, profile: dict[str, Any])
     fs_hits = sum(2.5 if _contains_term(title_lower, t) else (1.0 if _contains_term(full_text, t) else 0.0) for t in fs_terms)
 
     if ecom_hits >= 2.5 and fs_hits >= 2.5 and abs(ecom_hits - fs_hits) <= 2.0:
-        return "hybrid", "⚡ CV Híbrido"
+        return "hybrid", "⚡ CV Product + AI"
     if ecom_hits > fs_hits and ecom_hits >= 2.0:
-        return "ecommerce", "🛒 CV E-Com & IA"
-    return "fullstack", "💻 CV Full-Stack"
+        return "ecommerce", "🤖 CV AI & E-Com"
+    return "fullstack", "🚀 CV Product & Full-Stack"
 
 
 def score_to_career_ops_grade(ai_pct: int, has_knockout: bool = False) -> tuple[float, str]:
@@ -433,6 +488,8 @@ def evaluate_job(
     est_monthly_usd = parse_max_monthly_usd(salary) if has_usd_salary else None
     salary_below_floor = est_monthly_usd is not None and est_monthly_usd < salary_floor_usd
     salary_meets_floor = est_monthly_usd is not None and est_monthly_usd >= salary_floor_usd
+    if source in _PAYWALL_SOURCES and not knockout_warning:
+        knockout_warning = "WWR Pro paywall (busca la empresa directo sin pagar)"
     if salary_below_floor and not knockout_warning:
         knockout_warning = f"Salario bajo (${int(est_monthly_usd):,}/mes < piso ${salary_floor_usd:,}/mes)"
     is_us_market = (
@@ -474,8 +531,12 @@ def evaluate_job(
     #    - Si no coincidio NINGUNA skill real de sus 2 CVs, cap en 52% para evitar falsos Top Match.
     real_skill_hits = len(matched_core) + len(matched_ecom) + (1 if any("AI / LLM" in s or "APIs" in s for s in matched_secondary) else 0)
     off_domain_hit = next((trap for trap in _OFF_DOMAIN_TITLE_TRAPS if trap in title_lower), "")
+    title_has_eng_marker = any(m in title_lower for m in _ENGINEERING_TITLE_MARKERS)
+    is_strict_off_domain = bool(off_domain_hit and not title_has_eng_marker)
     penalty = 0.0
-    if off_domain_hit and len(matched_core) < 2 and len(matched_ecom) < 1:
+    if is_strict_off_domain:
+        penalty += 38.0
+    elif off_domain_hit and len(matched_core) < 2 and len(matched_ecom) < 1:
         penalty += 28.0
     if source in _PAID_CREDIT_SOURCES and real_skill_hits == 0:
         penalty += 12.0
@@ -483,6 +544,8 @@ def evaluate_job(
     raw_total = pts_stack + pts_role + pts_us + pts_latam + pts_lang - penalty
     if real_skill_hits == 0:
         raw_total = min(raw_total, 50.0)
+    elif is_strict_off_domain:
+        raw_total = min(raw_total, 36.0)
     elif off_domain_hit and len(matched_core) < 2 and len(matched_ecom) < 1:
         raw_total = min(raw_total, 48.0)
 
@@ -512,7 +575,7 @@ def evaluate_job(
     if has_usd_salary:
         reasons.append(f"Salario: {salary}")
     elif is_us_market:
-        reasons.append("Mercado USA/Global")
+        reasons.append("Mercado Internacional (USA/EU/UK/CA)")
     if explicit_latam:
         reasons.append("LATAM/Colombia explícito")
     elif is_latam:
@@ -547,12 +610,13 @@ def compute_attack_priority(
     source: str,
     knockout_warning: str = "",
     channel: str = "",
+    is_colombia_eligible: bool = True,
 ) -> tuple[float, bool]:
     """Calcula Prioridad = Fit x Velocidad + Bono Postulacion Directa (sin creditos).
 
     Devuelve `(attack_priority, is_focus_target)`:
-      - `is_focus_target=True` para la pestaña principal 'Para Atacar Hoy' (sin ruido).
-      - Una oferta 75% publicada hace 1h en ATS/LinkedIn siempre vence a un gig 25% de hace 5 min.
+      - `is_focus_target=True` SOLO para ofertas elegibles desde Colombia/LATAM, sin Knock-Out
+        y con buen match real (sin ruido ni trampas de ubicación).
     """
     src = (source or "").strip().lower()
     has_ko = bool(knockout_warning)
@@ -572,6 +636,8 @@ def compute_attack_priority(
     source_bonus = 0.0
     if src in _DIRECT_APPLY_SOURCES:
         source_bonus = 12.0
+    elif src in _PAYWALL_SOURCES:
+        source_bonus = -30.0
     elif src in _PAID_CREDIT_SOURCES:
         source_bonus = -14.0
 
@@ -582,10 +648,13 @@ def compute_attack_priority(
     priority = ai_match_score + fresh_bonus + source_bonus
     if has_ko:
         priority -= 45.0
+    if not is_colombia_eligible:
+        priority -= 40.0
 
     # Umbral de la vista enfocada 'Para Atacar Hoy':
-    #   - Empleo / Directo: >= 50% (>= 3.0/5) y sin Knock-Out
+    #   - Obligatorio: elegible para Colombia/LATAM y sin Knock-Out
+    #   - Empleo / Directo: >= 55% (>= 3.2/5)
     #   - Freelance con creditos: solo si >= 62% (>= 3.5/5) para filtrar ruido
-    min_focus = 62.0 if src in _PAID_CREDIT_SOURCES else 50.0
-    is_focus = (not has_ko) and (ai_match_score >= min_focus)
+    min_focus = 62.0 if src in _PAID_CREDIT_SOURCES else 55.0
+    is_focus = is_colombia_eligible and (not has_ko) and (ai_match_score >= min_focus)
     return round(priority, 1), is_focus

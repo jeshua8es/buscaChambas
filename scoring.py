@@ -1,5 +1,6 @@
 """Cálculo del score final de una oferta combinando elegibilidad LatAm, historial y catálogo curado."""
 import os
+import re
 from typing import Any
 
 import yaml
@@ -49,6 +50,15 @@ LATAM_LOCATION_KEYWORDS = [
     "global",
     "all countries",
     "us-to-latam",
+    "remote anywhere",
+    "fully remote",
+    "global remote",
+    "remote-first",
+    "remote first",
+    "distributed",
+    "international",
+    "europe / latam",
+    "canada / latam",
 ]
 
 COLOMBIA_EXCLUSION_KEYWORDS = [
@@ -61,7 +71,115 @@ COLOMBIA_EXCLUSION_KEYWORDS = [
     "residir en chile",
     "must be based in chile",
     "based in chile",
+    "eu only",
+    "europe only",
+    "european union only",
+    "must reside in europe",
+    "must be based in europe",
+    "eu work permit",
+    "uk only",
+    "united kingdom only",
+    "right to work in the uk",
+    "authorized to work in the uk",
+    "canada only",
+    "must reside in canada",
+    "authorized to work in canada",
+    "germany only",
+    "based in germany",
+    "brazil only",
+    "only in brazil",
+    "somente brasil",
+    "mexico only",
+    "solo mexico",
+    "solo méxico",
+    "argentina only",
+    "solo argentina",
+    "spain only",
+    "solo españa",
+    "residir en españa",
 ]
+
+# Marcadores explicitos en job.location / job.tags que SI permiten postular desde Colombia.
+_OPEN_LOCATION_MARKERS = (
+    "colombia",
+    "bogota",
+    "bogotá",
+    "medellin",
+    "medellín",
+    "latam",
+    "latin america",
+    "latin-america",
+    "latinoamerica",
+    "latinoamérica",
+    "america latina",
+    "américa latina",
+    "south america",
+    "south-america",
+    "sudamerica",
+    "sudamérica",
+    "sur america",
+    "worldwide",
+    "anywhere",
+    "work from anywhere",
+    "all countries",
+    "global",
+    "us-to-latam",
+    "usa -> latam",
+    "nearshore",
+    "americas",
+)
+
+# Frases EXPLICITAS en la descripcion (nunca palabras genericas como 'global' o 'distributed'
+# que cualquier empresa usa en 'we are a global leader' o 'distributed systems').
+_EXPLICIT_DESC_ELIGIBILITY = (
+    "remote from latin america",
+    "remoto desde latinoamérica",
+    "remoto desde latinoamerica",
+    "remote latam",
+    "remoto latam",
+    "hiring in colombia",
+    "based in colombia",
+    "colombia",
+    "latin america",
+    "latinoamérica",
+    "latinoamerica",
+    "south america",
+    "work from anywhere",
+    "remote anywhere",
+    "remote worldwide",
+    "hiring globally",
+    "anywhere in the world",
+    "open to candidates worldwide",
+    "worldwide remote",
+    "nearshore",
+)
+
+# Paises / ciudades / regiones en job.location que bloquean a candidatos de Colombia
+# cuando job.location NO incluye tambien Colombia / LATAM / Worldwide.
+_RESTRICTED_LOCATION_RE = re.compile(
+    r"\b("
+    r"united states|u\.s\.a\.?|usa|u\.s\.|us only|north america|"
+    r"new york|san francisco|los angeles|austin|seattle|boston|chicago|miami|denver|atlanta|dallas|philadelphia|houston|provo|tampa|santa clara|east coast|west coast|"
+    r"canada|toronto|vancouver|montreal|"
+    r"united kingdom|england|scotland|london|manchester|uk|"
+    r"germany|deutschland|berlin|munich|münchen|hamburg|stuttgart|cologne|düsseldorf|frankfurt|homeoffice|"
+    r"france|paris|lille|bordeaux|lyon|"
+    r"spain|españa|madrid|barcelona|"
+    r"poland|warsaw|krakow|wroclaw|"
+    r"switzerland|zurich|zürich|basel|geneva|"
+    r"netherlands|holland|amsterdam|rotterdam|"
+    r"ireland|dublin|cork|portugal|lisbon|porto|braga|"
+    r"romania|bucharest|cluj|iași|iasi|"
+    r"italy|milan|rome|sweden|stockholm|belgium|brussels|austria|vienna|denmark|norway|finland|czech|prague|hungary|ukraine|greece|estonia|"
+    r"europe|european union|emea|eu|"
+    r"india|bangalore|bengaluru|hyderabad|mumbai|pune|delhi|noida|"
+    r"australia|sydney|melbourne|new zealand|singapore|japan|tokyo|korea|china|hong kong|taiwan|philippines|vietnam|indonesia|malaysia|thailand|pakistan|bangladesh|turkey|apac|"
+    r"latvia|lithuania|slovakia|slovenia|croatia|bulgaria|serbia|cyprus|malta|luxembourg|iceland|"
+    r"israel|tel aviv|uae|dubai|south africa|nigeria|kenya|egypt|morocco|"
+    r"brazil|brasil|são paulo|sao paulo|mexico|méxico|argentina|buenos aires|chile|santiago|peru|perú|uruguay|costa rica|ecuador|panama|puerto rico"
+    r")\b|,\s*(?:al|ak|az|ar|ca|co|ct|de|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy)\b",
+    re.I,
+)
 
 FREELANCE_KEYWORDS = [
     "fixed price",
@@ -145,9 +263,21 @@ ROLE_KEYWORDS = [
     "workflow automation",
     "n8n",
     "make.com",
+    "product engineer",
+    "founding engineer",
+    "ai solutions",
+    "ai workflow",
+    "ai agent",
+    "llm engineer",
+    "forward deployed",
+    "forward-deployed",
+    "solutions engineer",
+    "internal tools",
+    "revops",
     "cro engineer",
     "growth engineer",
     "integration engineer",
+    "integrations engineer",
     "data automation",
     "applied ai",
 ]
@@ -253,12 +383,32 @@ def is_remote_job(job: Job) -> bool:
 
 
 def is_latam_eligible(job: Job) -> bool:
-    haystack = f"{job.location} {' '.join(job.tags)} {job.description}".lower()
-    if any(keyword in haystack for keyword in COLOMBIA_EXCLUSION_KEYWORDS):
+    """Filtro estricto de elegibilidad real desde Colombia (evita trampas US/EU/pais-unico)."""
+    loc = (job.location or "").strip().lower()
+    tags_txt = " ".join(str(t) for t in (job.tags or [])).lower()
+    desc = (job.description or "").lower()
+    full = f"{job.title} {loc} {tags_txt} {desc}".lower()
+
+    # 1) Exclusiones explícitas (US-only, EU-only, UK-only, Chile-only, etc.)
+    if any(keyword in full for keyword in COLOMBIA_EXCLUSION_KEYWORDS):
         return False
     if is_us_only_trap(f"{job.title} {job.description}", job.location):
         return False
-    return any(keyword in haystack for keyword in LATAM_LOCATION_KEYWORDS)
+
+    # 2) Revisar primero job.location (sin dejar que una etiqueta genérica de búsqueda
+    #    oculte un país restringido como 'Chile', 'Brazil', 'United States' o 'Thailand').
+    loc_is_open = any(m in loc for m in _OPEN_LOCATION_MARKERS) or ("us-to-latam" in tags_txt)
+
+    # Si job.location nombra un país/ciudad/región fuera de Colombia/LATAM/Worldwide
+    # (ej. 'United States', 'France', 'Germany', 'Poland', 'New York', 'Brazil', 'Chile', 'India')
+    # y NO declara apertura a Colombia/LATAM/Worldwide en su propia ubicación, se descarta.
+    if loc and not loc_is_open and _RESTRICTED_LOCATION_RE.search(loc):
+        return False
+
+    # 3) Confirmación positiva: abierta en location O frase explícita de contratación en descripción.
+    if loc_is_open:
+        return True
+    return any(phrase in desc for phrase in _EXPLICIT_DESC_ELIGIBILITY)
 
 
 def classify_job_type(job: Job) -> str:

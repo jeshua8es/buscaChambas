@@ -3,12 +3,14 @@
 from connectors.aidevboard import AIDevBoardConnector
 from connectors.arbeitnow import ArbeitnowConnector
 from connectors.ats import ATSConnector
+from connectors.europe_tech import EuropeTechConnector
 from connectors.fourdayweek import FourDayWeekConnector
 from connectors.freelancer import FreelancerConnector
 from connectors.freelancermap import FreelancermapConnector
 from connectors.getonbrd import GetOnBoardConnector
 from connectors.github_jobs import GitHubJobsConnector
 from connectors.himalayas import HimalayasConnector
+from connectors.hn_hiring import HNHiringConnector
 from connectors.jobicy import JobicyConnector
 from connectors.jobspresso import JobspressoConnector
 from connectors.linkedin import LinkedInConnector
@@ -48,6 +50,8 @@ EMPLOYMENT_CONNECTOR_TYPES = (
 	ATSConnector,
 	LinkedInConnector,
 	GitHubJobsConnector,
+	HNHiringConnector,
+	EuropeTechConnector,
 )
 
 FREELANCE_CONNECTOR_TYPES = (

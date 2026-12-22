@@ -1,5 +1,7 @@
-# Perfil estructurado dual-track del candidato para AI Match + Career-Ops.
-# Sincronizado con los 2 CVs reales de Andres Caicedo (Full-Stack + E-Commerce & AI Automation).
+# Perfil estructurado dual-track 2026 del candidato para AI Match + Career-Ops.
+# Sincronizado con la experiencia real verificada de Andres Caicedo:
+#   Track A: Senior Product & Full-Stack Engineer (Python / React / Laravel / AWS / AI Workflows)
+#   Track B: AI Automation & E-Commerce Systems Engineer (LLM APIs / n8n / Shopify / CRO)
 
 candidate:
   name: "Andres Caicedo"
@@ -12,34 +14,55 @@ candidate:
   years_experience: 7
   email: "jeshua8es@gmail.com"
   phone: "+57 301 470 2909"
-  linkedin: "https://www.linkedin.com/in/andres-caicedo-347170221"
+  linkedin: "https://www.linkedin.com/in/andres-caicedo-347170221/"
   github: "https://github.com/jeshua8es"
   english_level: "C1 - Full Professional Proficiency"
   compensation:
     currency: "USD"
-    fullstack_min_monthly_usd: 3000
-    ecommerce_min_monthly_usd: 1500
+    fullstack_min_monthly_usd: 3500
+    ecommerce_min_monthly_usd: 3000
   summary: >
-    Full-Stack Software Engineer and E-Commerce Data & AI Automation Engineer with 7+ years
-    of experience architecting, scaling, and leading mission-critical web applications,
-    automated high-volume CSV/data ingestion and rule-based validation engines (250+ functions,
-    >90% error reduction), Shopify/WordPress multi-channel e-commerce integrations (99.9%
-    sync accuracy, 45% faster page loads), and AI automation workflows (ChatGPT/Claude APIs,
-    n8n, Make). Core stack: PHP/Laravel, Python/Django, JavaScript (ES6+), Vue.js, React.js,
-    PostgreSQL, MySQL, ASP.NET MVC, Shopify API, WordPress, RESTful APIs, and JWT.
-    Proven Tech Lead mentoring teams of up to 10 engineers and specialists with 99.9% uptime.
+    Senior Product & Full-Stack Engineer and AI Automation & E-Commerce Systems Engineer with
+    7+ years of experience owning end-to-end web products, high-volume data pipelines,
+    automated rule-based audit engines (250+ functions auditing 119 variables, >90% error cut),
+    Shopify/WordPress multi-channel API integrations (99.9% sync accuracy, +45% page speed),
+    and production AI automation workflows (ChatGPT/Claude APIs, n8n, Make). Core stack:
+    Python/Django, PHP/Laravel, JavaScript (ES6+), React.js, Vue.js, PostgreSQL, MySQL,
+    AWS (EC2, S3, RDS), Docker, PHPUnit, RESTful APIs, JWT, and Shopify API.
+    Proven Tech Lead mentoring teams of up to 10 engineers with 99.9% uptime and business-owner
+    focus on conversion, revenue, and operational efficiency.
 
 target_roles:
   high_priority:
+    - "product engineer"
+    - "senior product engineer"
+    - "full-stack product engineer"
+    - "fullstack product engineer"
+    - "ai product engineer"
+    - "founding engineer"
+    - "founding full-stack"
+    - "founding fullstack"
+    - "applied ai engineer"
+    - "applied ai"
+    - "ai solutions engineer"
+    - "ai workflow engineer"
+    - "ai automation engineer"
+    - "ai automation developer"
+    - "full-stack ai engineer"
+    - "fullstack ai engineer"
+    - "forward deployed engineer"
+    - "forward-deployed engineer"
+    - "solutions engineer"
+    - "growth engineer"
     - "senior full-stack"
     - "senior fullstack"
     - "senior full stack"
-    - "full-stack developer"
-    - "fullstack developer"
-    - "full stack developer"
     - "full-stack engineer"
     - "fullstack engineer"
     - "full stack engineer"
+    - "full-stack developer"
+    - "fullstack developer"
+    - "full stack developer"
     - "software architect"
     - "solutions architect"
     - "tech lead"
@@ -51,22 +74,22 @@ target_roles:
     - "senior software engineer"
     - "senior backend"
     - "senior frontend"
-    - "senior web developer"
-    - "laravel developer"
-    - "django developer"
     - "python engineer"
     - "python developer"
+    - "django developer"
+    - "laravel developer"
     - "php developer"
-    - "shopify developer"
     - "shopify engineer"
+    - "shopify developer"
     - "ecommerce engineer"
     - "e-commerce engineer"
     - "ecommerce developer"
     - "e-commerce developer"
-    - "ai automation engineer"
-    - "ai automation developer"
+    - "ecommerce solutions"
     - "automation engineer"
     - "workflow automation"
+    - "revops engineer"
+    - "internal tools engineer"
     - "n8n"
   medium_priority:
     - "software engineer"
@@ -74,51 +97,52 @@ target_roles:
     - "backend engineer"
     - "frontend engineer"
     - "web developer"
+    - "senior web developer"
     - "data engineer"
     - "data pipeline"
     - "data automation"
     - "ai engineer"
-    - "applied ai"
     - "platform engineer"
     - "engineering manager"
     - "wordpress developer"
     - "woocommerce"
-    - "growth engineer"
     - "cro engineer"
     - "technical seo"
     - "marketing engineer"
     - "integration engineer"
+    - "integrations engineer"
 
 skills:
-  # Tier 1: Stack Full-Stack principal
+  # Tier 1: Stack Product, Full-Stack & Cloud principal
   core:
-    "PHP / Laravel": ["php", "laravel", "eloquent", "symfony"]
     "Python / Django": ["python", "django", "fastapi", "flask"]
-    "JavaScript / TS": ["typescript", "javascript", "es6", "ecmascript"]
+    "PHP / Laravel": ["php", "laravel", "eloquent", "symfony", "phpunit"]
+    "JavaScript / TypeScript": ["typescript", "javascript", "es6", "ecmascript"]
     "React": ["react", "reactjs", "react.js", "next.js", "nextjs"]
     "Vue.js": ["vue", "vuejs", "vue.js", "nuxt", "nuxt.js"]
-    "SQL / PostgreSQL / MySQL": ["postgresql", "postgres", "mysql", "mariadb", "sql", "relational database", "rds", "query optimization"]
-    "Arquitectura / Tech Lead": ["software architect", "system design", "microservices", "architecture", "tech lead", "technical lead", "scalable", "engineering manager", "monolith"]
+    "SQL / PostgreSQL / MySQL": ["postgresql", "postgres", "mysql", "mariadb", "sql", "relational database", "rds", "aurora", "query optimization"]
+    "AWS / Docker / CI-CD": ["aws", "ec2", "s3", "rds", "docker", "ci/cd", "phpunit", "github actions"]
+    "Product & Architecture / Lead": ["product engineer", "product-minded", "software architect", "system design", "microservices", "architecture", "tech lead", "technical lead", "scalable", "engineering manager", "monolith", "end-to-end", "ownership"]
     "Data / Pipelines / Audit": ["data pipeline", "data ingestion", "etl", "analytics", "data validation", "reporting", "asynchronous", "csv", "rules engine", "kpi"]
 
-  # Tier 2: Stack complementario y AI Automation
+  # Tier 2: AI Workflows, APIs & Stack complementario
   secondary:
-    "AI / LLM / Automation": ["chatgpt", "claude", "openai", "anthropic", "llm", "n8n", "make.com", "integromat", "zapier", "ai automation", "workflow automation", "prompt engineering", "rag", "langchain", "artificial intelligence"]
-    "APIs / REST / JWT": ["rest api", "restful", "graphql", "api design", "webhooks", "jwt", "api integration", "catalog sync"]
+    "AI / LLM / Automation": ["chatgpt", "claude", "openai", "anthropic", "llm", "n8n", "make.com", "integromat", "zapier", "ai automation", "workflow automation", "prompt engineering", "rag", "langchain", "ai agent", "ai agents", "agentic", "artificial intelligence", "applied ai"]
+    "APIs / REST / JWT": ["rest api", "restful", "graphql", "api design", "webhooks", "jwt", "api integration", "catalog sync", "integrations"]
     "Node.js": ["node.js", "nodejs", "express", "nestjs"]
     "ASP.NET / MVC": ["asp.net", "dotnet", ".net", "mvc", "filemaker"]
-    "Cloud / DevOps / Agile": ["aws", "gcp", "google cloud", "azure", "docker", "kubernetes", "ci/cd", "git", "jira", "scrum"]
-    "Healthcare / Gov / Retail": ["healthcare", "healthtech", "hipaa", "compliance", "enterprise", "fintech", "saas", "b2b", "retail", "pos"]
+    "Cloud / Agile": ["gcp", "google cloud", "azure", "kubernetes", "git", "jira", "scrum"]
+    "Healthcare / Gov / SaaS / Retail": ["healthcare", "healthtech", "hipaa", "compliance", "enterprise", "fintech", "saas", "b2b", "retail", "pos"]
     "Async / Queues": ["redis", "celery", "rabbitmq", "kafka", "queue", "worker"]
 
   # Tier 3: Track E-Commerce, Shopify, Growth & CRO
   ecommerce_marketing:
     "Shopify / API / Liquid": ["shopify", "shopify plus", "shopify api", "liquid", "catalog synchronization", "inventory sync"]
     "WordPress / WooCommerce": ["wordpress", "woocommerce", "wp"]
-    "Payment Gateways / CRO": ["payment gateway", "stripe", "checkout", "cro", "conversion rate", "conversion optimization", "unit economics", "d2c", "dtc"]
+    "Payment Gateways / CRO": ["payment gateway", "stripe", "checkout", "cro", "conversion rate", "conversion optimization", "unit economics", "d2c", "dtc", "growth"]
     "SEO / Ads / Analytics": ["seo", "technical seo", "google search console", "google ads", "meta ads", "organic growth", "indexing", "hubspot", "crm", "klaviyo", "programmatic copywriting"]
 
-# Reglas de clasificacion de Track CV (Full-Stack vs E-Commerce & AI Automation)
+# Reglas de clasificacion de Track CV (Product & Full-Stack vs AI Automation & E-Commerce)
 track_signals:
   ecommerce_ai:
     - "shopify"
@@ -142,14 +166,18 @@ track_signals:
     - "zapier"
     - "ai automation"
     - "workflow automation"
+    - "ai workflow"
     - "chatgpt"
     - "claude api"
     - "copywriting"
     - "klaviyo"
     - "growth engineer"
     - "marketing engineer"
+    - "revops"
     - "retail data"
   fullstack:
+    - "product engineer"
+    - "founding engineer"
     - "full-stack"
     - "fullstack"
     - "full stack"
@@ -161,6 +189,8 @@ track_signals:
     - "react"
     - "postgresql"
     - "mysql"
+    - "aws"
+    - "docker"
     - "backend"
     - "frontend"
     - "software engineer"
@@ -172,7 +202,7 @@ track_signals:
     - "microservices"
 
 seniority_boost:
-  positive: ["senior", "sr.", "sr ", "lead", "staff", "principal", "architect", "mid-senior", "mid/senior", "5+ years", "6+ years", "7+ years", "4+ years", "manager"]
+  positive: ["senior", "sr.", "sr ", "lead", "staff", "principal", "architect", "founding", "mid-senior", "mid/senior", "5+ years", "6+ years", "7+ years", "4+ years", "manager"]
   negative: ["intern", "internship", "practicante", "pasante", "trainee", "entry level", "entry-level", "junior only", "new grad"]
 
 us_market_signals:
@@ -199,12 +229,43 @@ us_market_signals:
   - "rippling"
   - "contractor"
   - "b2b"
+  - "seed"
+  - "series a"
+  - "series b"
+  - "y combinator"
+  - "yc"
   - "silicon valley"
   - "san francisco"
   - "new york"
   - "austin"
   - "miami"
   - "seattle"
+  - "europe"
+  - "european union"
+  - "uk"
+  - "united kingdom"
+  - "london"
+  - "canada"
+  - "toronto"
+  - "vancouver"
+  - "berlin"
+  - "amsterdam"
+  - "zurich"
+  - "spain"
+  - "madrid"
+  - "barcelona"
+  - "eur"
+  - "€"
+  - "gbp"
+  - "£"
+  - "chf"
+  - "cad"
+  - "worldwide"
+  - "remote-first"
+  - "remote first"
+  - "async"
+  - "distributed"
+  - "papaya global"
 
 us_only_traps:
   - "us citizens only"

@@ -9,8 +9,9 @@ fase2_autofill/chrome_profile_pw/
 fase2_autofill/.autofill_bridge.json
 fase2_autofill/*.tmp
 
-# Datos personales del usuario (autofill) y secretos locales
+# Datos personales del usuario (autofill), CVs generados y secretos locales
 fase2_autofill/profile_data.json
+cvs_maestros/
 .env
 *.env.local
 

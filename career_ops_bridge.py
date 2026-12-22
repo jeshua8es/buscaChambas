@@ -45,6 +45,8 @@ CAREER_OPS_OUTPUT_DIR = os.path.join(CAREER_OPS_DIR, "output")
 CAREER_OPS_REPORTS_DIR = os.path.join(CAREER_OPS_DIR, "reports")
 CAREER_OPS_TRACKER = os.path.join(CAREER_OPS_DIR, "data", "applications.md")
 CAREER_OPS_ENV = os.path.join(CAREER_OPS_DIR, ".env")
+LOCAL_ENV_PATH = os.path.join(BASE_DIR, ".env")
+MASTER_CVS_DIR = os.path.join(BASE_DIR, "cvs_maestros")
 PACKS_DIR = os.path.join(BASE_DIR, "reports", "career_ops_packs")
 ACTIVE_PACK_PATH = os.path.join(PACKS_DIR, "_active_pack.json")
 CACHE_PATH = os.path.join(BASE_DIR, "reports", "_cache_rows.json")
@@ -96,107 +98,108 @@ CANDIDATE_CONTACT = {
 }
 
 # Cada rol conserva orden cronologico inverso estricto (regla Career-Ops).
-# Cada bullet tiene tags para rankear relevancia contra el JD real sin inventar nada.
+# Fechas exactas verificadas por Andres Caicedo; roles paralelos etiquetados como
+# Independent Consulting / Contract para transparencia total ante recruiters USA.
 EXPERIENCE_BANK: list[dict[str, Any]] = [
     {
         "id": "idsn",
         "company_en": "Nariño Departmental Health Institute",
         "company_es": "Instituto Departamental de Salud de Nariño",
-        "location": "Colombia (Remote / Hybrid)",
-        "period_en": "Jan 2024 – Oct 2026",
-        "period_es": "Ene 2024 – Oct 2026",
-        "role_fullstack_en": "Full-Stack Web Developer & Technical Lead",
+        "location": "Colombia · Remote / Hybrid",
+        "period_en": "Jan 2024 – Dec 2026",
+        "period_es": "Ene 2024 – Dic 2026",
+        "role_fullstack_en": "Senior Product & Full-Stack Engineer (Tech Lead)",
         "role_ecommerce_en": "Lead Systems & Data Automation Engineer",
-        "role_fullstack_es": "Desarrollador Web Full-Stack y Líder Técnico",
+        "role_fullstack_es": "Ingeniero Senior de Producto y Full-Stack (Líder Técnico)",
         "role_ecommerce_es": "Ingeniero Líder de Sistemas y Automatización de Datos",
         "bullets": [
             {
-                "tags": ["laravel", "php", "vue", "postgresql", "filemaker", "healthcare", "compliance", "fullstack", "architecture", "backend"],
-                "tracks": ["fullstack", "hybrid"],
-                "en": "Architected and deployed a mission-critical healthcare compliance platform using <strong>Laravel, Vue.js, PostgreSQL, and FileMaker</strong> to enforce national Resolution 202 regulations across regional healthcare providers.",
-                "es": "Diseñé y desplegué una plataforma crítica de cumplimiento en salud con <strong>Laravel, Vue.js, PostgreSQL y FileMaker</strong> para auditar la Resolución 202 nacional en prestadores regionales.",
-            },
-            {
-                "tags": ["data", "csv", "pipeline", "automation", "validation", "rules", "audit", "analytics", "ecommerce", "ai", "backend", "python", "sql", "fullstack", "laravel", "postgresql"],
+                "tags": ["data", "csv", "pipeline", "automation", "validation", "rules", "audit", "analytics", "ecommerce", "ai", "backend", "python", "sql", "fullstack", "laravel", "postgresql", "product", "ownership"],
                 "tracks": ["fullstack", "ecommerce", "hybrid"],
-                "en": "Engineered an automated CSV ingestion pipeline and custom programmatic rules engine with <strong>250+ continuous operational functions auditing 119 variables</strong> in real time, cutting error rates by <strong>over 90%</strong>, flagging financial leakage and discrepancies, and reducing turnaround from days to minutes.",
-                "es": "Desarrollé un pipeline automatizado de ingesta CSV y motor de validación programática con <strong>250+ funciones evaluando 119 variables</strong> en tiempo real, reduciendo errores en <strong>más del 90%</strong>, detectando fugas financieras y bajando los tiempos de respuesta de días a minutos.",
+                "en": "Engineered an automated CSV ingestion pipeline and programmatic rules engine with <strong>250+ continuous operational functions auditing 119 regulatory variables</strong> in real time, cutting error rates by <strong>over 90%</strong>, flagging financial leakage, and reducing turnaround from days to minutes.",
+                "es": "Desarrollé un pipeline automatizado de ingesta CSV y motor programático de reglas con <strong>250+ funciones evaluando 119 variables regulatorias</strong> en tiempo real, reduciendo errores en <strong>más del 90%</strong>, detectando fugas financieras y bajando los tiempos de respuesta de días a minutos.",
             },
             {
-                "tags": ["postgresql", "sql", "database", "data", "analytics", "performance", "concurrency", "reporting", "ecommerce"],
-                "tracks": ["ecommerce", "fullstack", "hybrid"],
-                "en": "Configured business-critical PostgreSQL data architectures and structured reporting pipelines sustaining heavy concurrent multi-user database requests with real-time uptime and efficient query execution.",
-                "es": "Configuré arquitecturas de datos en PostgreSQL y pipelines de reportes de misión crítica con alta concurrencia multiusuario, disponibilidad en tiempo real y consultas optimizadas.",
-            },
-            {
-                "tags": ["lead", "team", "scrum", "agile", "code review", "manager", "sprint", "fullstack"],
+                "tags": ["laravel", "php", "vue", "postgresql", "filemaker", "healthcare", "compliance", "fullstack", "architecture", "backend", "rest", "api", "product"],
                 "tracks": ["fullstack", "hybrid"],
-                "en": "Led a cross-functional team of <strong>10 specialists</strong>, driving sprint planning, code reviews, and on-time technical delivery.",
-                "es": "Lideré un equipo multidisciplinario de <strong>10 especialistas</strong>, dirigiendo planeación de sprints, revisiones de código y entregas técnicas.",
+                "en": "Architected and scaled a mission-critical healthcare compliance web platform and RESTful APIs using <strong>Laravel, Vue.js, PostgreSQL, and FileMaker</strong> to enforce national Resolution 202 standards across regional providers.",
+                "es": "Diseñé y escalé una plataforma web crítica de cumplimiento en salud y APIs RESTful con <strong>Laravel, Vue.js, PostgreSQL y FileMaker</strong> para auditar la Resolución 202 nacional en prestadores regionales.",
+            },
+            {
+                "tags": ["aws", "ec2", "s3", "rds", "aurora", "phpunit", "testing", "ci", "performance", "mysql", "postgresql", "concurrency", "backend", "cloud", "data"],
+                "tracks": ["fullstack", "ecommerce", "hybrid"],
+                "en": "Deployed and operated cloud infrastructure on <strong>AWS (EC2, S3, RDS MySQL/Aurora)</strong>, optimized memory handling and high-concurrency SQL pipelines, and implemented automated <strong>PHPUnit</strong> test suites supporting CI reliability.",
+                "es": "Desplegué y operé infraestructura en <strong>AWS (EC2, S3, RDS MySQL/Aurora)</strong>, optimicé memoria y consultas SQL de alta concurrencia e implementé pruebas automatizadas con <strong>PHPUnit</strong> para pipelines CI.",
+            },
+            {
+                "tags": ["lead", "team", "scrum", "agile", "code review", "manager", "sprint", "fullstack", "product"],
+                "tracks": ["fullstack", "hybrid"],
+                "en": "Led a cross-functional team of <strong>10 specialists</strong>, owning sprint execution, architectural decisions, code reviews, and end-to-end delivery of executive reporting capabilities.",
+                "es": "Lideré un equipo multidisciplinario de <strong>10 especialistas</strong>, dirigiendo sprints, decisiones de arquitectura, revisiones de código y entregas end-to-end para seguimiento ejecutivo.",
             },
         ],
     },
     {
         "id": "freelance",
-        "company_en": "Freelance Web Developer & E-Commerce Specialist",
-        "company_es": "Desarrollador Freelance E-Commerce y Automatización IA",
-        "location": "Remote",
-        "period_en": "Jan 2022 – Sep 2026",
-        "period_es": "Ene 2022 – Sep 2026",
-        "role_fullstack_en": "Full-Stack Web Developer & E-Commerce Specialist",
-        "role_ecommerce_en": "E-Commerce & AI Automation Developer",
-        "role_fullstack_es": "Desarrollador Full-Stack y Especialista E-Commerce",
-        "role_ecommerce_es": "Desarrollador de E-Commerce y Automatización IA",
+        "company_en": "Independent E-Commerce & AI Automation Consulting",
+        "company_es": "Consultoría Independiente de E-Commerce y Automatización IA",
+        "location": "Remote · Independent Contract",
+        "period_en": "Jan 2022 – Nov 2026",
+        "period_es": "Ene 2022 – Nov 2026",
+        "role_fullstack_en": "Senior Full-Stack & AI Automation Consultant",
+        "role_ecommerce_en": "AI Automation & E-Commerce Systems Engineer",
+        "role_fullstack_es": "Consultor Senior Full-Stack y Automatización IA",
+        "role_ecommerce_es": "Ingeniero de Automatización IA y Sistemas E-Commerce",
         "bullets": [
             {
-                "tags": ["shopify", "api", "rest", "catalog", "inventory", "sync", "ecommerce", "automation", "pricing", "backend"],
+                "tags": ["ai", "chatgpt", "claude", "openai", "anthropic", "llm", "n8n", "make", "automation", "copywriting", "pricing", "ecommerce", "product", "applied ai", "agent", "workflow"],
+                "tracks": ["ecommerce", "hybrid", "fullstack"],
+                "en": "Built production AI automation workflows integrating <strong>ChatGPT and Claude APIs</strong> with <strong>n8n, Make, and custom Python/PHP scripts</strong> for programmatic copywriting, dynamic listing optimization, and automated bulk competitor pricing reviews.",
+                "es": "Construí flujos de automatización IA en producción integrando <strong>APIs de ChatGPT y Claude</strong> con <strong>n8n, Make y scripts en Python/PHP</strong> para copywriting programático, optimización dinámica de fichas y análisis masivo de precios.",
+            },
+            {
+                "tags": ["shopify", "api", "rest", "catalog", "inventory", "sync", "ecommerce", "automation", "pricing", "backend", "integrations"],
                 "tracks": ["ecommerce", "fullstack", "hybrid"],
-                "en": "Built automated RESTful API product synchronization pipelines connecting multi-channel external sites to <strong>Shopify</strong> (descriptions, images, pricing, variants, real-time inventory) with <strong>99.9% accuracy</strong>, reducing manual overhead and stockouts.",
+                "en": "Engineered automated multi-channel RESTful API synchronization pipelines connecting external stores to <strong>Shopify</strong> (descriptions, images, pricing, variants, real-time inventory) at <strong>99.9% accuracy</strong>, cutting manual overhead and stockouts.",
                 "es": "Construí pipelines automatizados vía API REST para sincronizar catálogos multicanal con <strong>Shopify</strong> (descripciones, imágenes, precios, variantes e inventario en tiempo real) con <strong>99.9% de precisión</strong>, reduciendo trabajo manual y quiebres de stock.",
             },
             {
-                "tags": ["ai", "chatgpt", "claude", "openai", "anthropic", "llm", "n8n", "make", "automation", "copywriting", "pricing", "ecommerce"],
+                "tags": ["payment", "checkout", "cro", "conversion", "seo", "google ads", "search console", "performance", "caching", "ecommerce", "marketing", "product", "growth"],
                 "tracks": ["ecommerce", "hybrid", "fullstack"],
-                "en": "Leveraged <strong>ChatGPT and Claude APIs</strong> alongside workflow automation tools (<strong>n8n, Make</strong>, custom scripts) to build pipelines for programmatic copywriting, dynamic listing asset suggestions, and bulk competitor pricing reviews.",
-                "es": "Integré <strong>APIs de ChatGPT y Claude</strong> junto a flujos en <strong>n8n y Make</strong> para automatizar copywriting programático, sugerencias dinámicas de fichas de producto y análisis masivo de precios de competencia.",
+                "en": "Integrated financial payment gateways, engineered responsive <strong>CRO checkout flows</strong>, and executed technical SEO (Google Search Console) and Google Ads conversion tracking—optimizing SQL queries and caching to boost <strong>page load speeds by 45%</strong>.",
+                "es": "Integré pasarelas de pago, optimicé flujos de <strong>checkout (CRO)</strong>, SEO técnico en Google Search Console y medición en Google Ads, mejorando la <strong>velocidad de carga en un 45%</strong> mediante caché y optimización SQL.",
             },
             {
-                "tags": ["laravel", "vue", "php", "django", "python", "wordpress", "mysql", "shopify", "fullstack", "ecommerce"],
+                "tags": ["laravel", "vue", "react", "php", "django", "python", "wordpress", "mysql", "postgresql", "aws", "ec2", "s3", "rds", "phpunit", "shopify", "fullstack", "ecommerce"],
                 "tracks": ["fullstack", "ecommerce", "hybrid"],
-                "en": "Designed and scaled end-to-end e-commerce platforms and custom web backend systems using <strong>Laravel, Vue.js, PHP, Python/Django, WordPress, Shopify API, and MySQL</strong> for multiple digital brands.",
-                "es": "Diseñé y escalé plataformas e-commerce y sistemas web a medida utilizando <strong>Laravel, Vue.js, PHP, Python/Django, WordPress, Shopify API y MySQL</strong> para múltiples marcas digitales.",
-            },
-            {
-                "tags": ["payment", "checkout", "cro", "conversion", "seo", "google ads", "search console", "performance", "caching", "ecommerce", "marketing"],
-                "tracks": ["ecommerce", "hybrid", "fullstack"],
-                "en": "Integrated financial payment gateways, engineered responsive CRO checkout flows, and executed technical SEO (Google Search Console) and Google Ads conversion tracking—optimizing queries and caching to improve <strong>page load speeds by 45%</strong>.",
-                "es": "Integré pasarelas de pago, optimicé flujos de checkout (CRO), SEO técnico en Google Search Console y seguimiento de Google Ads, mejorando la <strong>velocidad de carga en un 45%</strong> mediante caché y optimización SQL.",
+                "en": "Delivered end-to-end custom web applications and e-commerce backends using <strong>PHP/Laravel, Python/Django, React/Vue, WordPress, PostgreSQL/MySQL, AWS (EC2, S3, RDS), and PHPUnit</strong> across multiple digital brands.",
+                "es": "Desarrollé aplicaciones web y backends e-commerce end-to-end usando <strong>PHP/Laravel, Python/Django, React/Vue, WordPress, PostgreSQL/MySQL, AWS (EC2, S3, RDS) y PHPUnit</strong> para múltiples marcas digitales.",
             },
         ],
     },
     {
         "id": "narino_gov",
-        "company_en": "Nariño Government (Secretariat of Equity and Gender)",
-        "company_es": "Gobernación de Nariño (Secretaría de Equidad y Género)",
-        "location": "Colombia",
+        "company_en": "Nariño Government — Secretariat of Equity & Gender",
+        "company_es": "Gobernación de Nariño — Secretaría de Equidad y Género",
+        "location": "Colombia · Contract / Project-Based",
         "period_en": "Jan 2023 – Jun 2024",
         "period_es": "Ene 2023 – Jun 2024",
-        "role_fullstack_en": "Full-Stack Web Developer",
-        "role_ecommerce_en": "Full-Stack Web Developer & Analytics Platform Lead",
-        "role_fullstack_es": "Desarrollador Web Full-Stack",
-        "role_ecommerce_es": "Desarrollador Full-Stack y Analítica de KPIs",
+        "role_fullstack_en": "Full-Stack Product & Systems Engineer (Contract)",
+        "role_ecommerce_en": "Full-Stack & Analytics Platform Lead (Contract)",
+        "role_fullstack_es": "Ingeniero Full-Stack de Producto y Sistemas (Contrato)",
+        "role_ecommerce_es": "Líder de Plataforma Full-Stack y Analítica KPI (Contrato)",
         "bullets": [
             {
-                "tags": ["laravel", "php", "react", "javascript", "python", "django", "mysql", "fullstack", "architecture"],
-                "tracks": ["fullstack", "hybrid", "ecommerce"],
-                "en": "Led full-cycle architecture and deployment of a centralized web platform for the Annual Operating Plan (POAE) using <strong>Laravel, PHP, React.js, JavaScript, Python, Django, and MySQL</strong>.",
-                "es": "Lideré el ciclo completo de arquitectura y despliegue de la plataforma centralizada del Plan Operativo Anual (POAE) usando <strong>Laravel, PHP, React.js, JavaScript, Python, Django y MySQL</strong>.",
+                "tags": ["kpi", "dashboard", "analytics", "reporting", "rbac", "automation", "data", "ecommerce", "fullstack", "product", "ownership"],
+                "tracks": ["fullstack", "ecommerce", "hybrid"],
+                "en": "Owned end-to-end product engineering of the Annual Operating Plan (POAE) KPI platform (<strong>Laravel, React.js, Python/Django, MySQL</strong>) with RBAC and automated reporting, cutting report generation times by <strong>70%</strong> and reaching <strong>100% departmental adoption</strong>.",
+                "es": "Lideré de principio a fin la plataforma de KPIs del Plan Operativo Anual (POAE) en <strong>Laravel, React.js, Python/Django y MySQL</strong> con RBAC y reportería automatizada, reduciendo tiempos en <strong>70%</strong> y logrando <strong>100% de adopción</strong>.",
             },
             {
-                "tags": ["kpi", "dashboard", "analytics", "reporting", "rbac", "automation", "data", "ecommerce", "fullstack"],
-                "tracks": ["fullstack", "ecommerce", "hybrid"],
-                "en": "Built dynamic KPI dashboards, role-based access controls (RBAC), and automated reporting pipelines that reduced institutional report generation times by <strong>70%</strong>, eliminated spreadsheet errors, and achieved <strong>100% adoption</strong> across departments.",
-                "es": "Construí tableros dinámicos de KPIs, control de acceso por roles (RBAC) y reportes automatizados que redujeron los tiempos de generación en <strong>70%</strong>, eliminaron errores manuales y lograron <strong>100% de adopción</strong>.",
+                "tags": ["docker", "aws", "ec2", "s3", "rds", "api", "rest", "architecture", "mysql", "fullstack", "cloud", "devops"],
+                "tracks": ["fullstack", "hybrid", "ecommerce"],
+                "en": "Containerized services with <strong>Docker</strong>, deployed cloud infrastructure on <strong>AWS (EC2, S3, RDS)</strong>, and designed modular RESTful APIs and optimized relational schemas for reliable cross-department analytics.",
+                "es": "Contenericé servicios con <strong>Docker</strong>, desplegué infraestructura en <strong>AWS (EC2, S3, RDS)</strong> y diseñé APIs RESTful modulares con esquemas relacionales optimizados para analítica institucional.",
             },
         ],
     },
@@ -213,16 +216,16 @@ EXPERIENCE_BANK: list[dict[str, Any]] = [
         "role_ecommerce_es": "Líder Técnico Full-Stack y Engineering Manager",
         "bullets": [
             {
-                "tags": ["lead", "manager", "team", "php", "laravel", "javascript", "react", "django", "asp.net", "mvc", "mysql", "bootstrap", "fullstack"],
-                "tracks": ["fullstack", "hybrid", "ecommerce"],
-                "en": "Led and mentored a multidisciplinary team of <strong>10 engineers and analysts</strong> to architect, develop, and maintain scalable healthcare modules using <strong>PHP, Laravel, JavaScript, React.js, Django, ASP.NET MVC, MySQL, and Bootstrap</strong>.",
-                "es": "Lideré y capacité a un equipo multidisciplinario de <strong>10 ingenieros y analistas</strong> desarrollando módulos escalables en <strong>PHP, Laravel, JavaScript, React.js, Django, ASP.NET MVC, MySQL y Bootstrap</strong>.",
+                "tags": ["architecture", "modular", "jwt", "crm", "migration", "monolith", "latency", "uptime", "performance", "mysql", "fullstack", "ecommerce", "product"],
+                "tracks": ["fullstack", "ecommerce", "hybrid"],
+                "en": "Migrated legacy monoliths into modular architectures with <strong>JWT authentication</strong> and integrated CRM/document workflows, cutting data retrieval latency by <strong>55%</strong>, sustaining <strong>99.9% uptime</strong>, and accelerating admin processing by <strong>over 60%</strong>.",
+                "es": "Migré monolitos heredados hacia arquitecturas modulares con <strong>autenticación JWT</strong> e integración CRM/gestión documental, reduciendo la latencia en <strong>55%</strong>, manteniendo <strong>99.9% de disponibilidad</strong> y acelerando procesos administrativos en <strong>más del 60%</strong>.",
             },
             {
-                "tags": ["architecture", "modular", "jwt", "crm", "migration", "monolith", "latency", "uptime", "performance", "mysql", "fullstack", "ecommerce"],
-                "tracks": ["fullstack", "ecommerce", "hybrid"],
-                "en": "Migrated legacy monoliths into modular architectures with <strong>JWT authentication</strong> and integrated CRM/document management systems, cutting data retrieval latency by <strong>55%</strong>, sustaining <strong>99.9% uptime</strong>, and accelerating admin processing by <strong>over 60%</strong>.",
-                "es": "Migré monolitos heredados hacia arquitecturas modulares con <strong>autenticación JWT</strong> e integración CRM/gestión documental, reduciendo la latencia en <strong>55%</strong>, manteniendo <strong>99.9% de disponibilidad</strong> y acelerando procesos administrativos en <strong>más del 60%</strong>.",
+                "tags": ["lead", "manager", "team", "php", "laravel", "javascript", "react", "django", "asp.net", "mvc", "mysql", "bootstrap", "phpunit", "testing", "fullstack"],
+                "tracks": ["fullstack", "hybrid", "ecommerce"],
+                "en": "Led and mentored a multidisciplinary team of <strong>10 engineers and analysts</strong> delivering scalable healthcare modules in <strong>PHP/Laravel, JavaScript, React.js, Python/Django, ASP.NET MVC, and MySQL</strong> with <strong>PHPUnit</strong> testing and agile code reviews.",
+                "es": "Lideré y capacité a un equipo multidisciplinario de <strong>10 ingenieros y analistas</strong> entregando módulos escalables en <strong>PHP/Laravel, JavaScript, React.js, Python/Django, ASP.NET MVC y MySQL</strong> con pruebas <strong>PHPUnit</strong> y code reviews ágiles.",
             },
         ],
     },
@@ -239,10 +242,10 @@ EXPERIENCE_BANK: list[dict[str, Any]] = [
         "role_ecommerce_es": "Analista de Tecnología Retail",
         "bullets": [
             {
-                "tags": ["retail", "sales", "sql", "database", "async", "performance", "pos", "ecommerce", "fullstack"],
+                "tags": ["retail", "sales", "sql", "database", "async", "performance", "pos", "ecommerce", "fullstack", "data"],
                 "tracks": ["fullstack", "ecommerce", "hybrid"],
-                "en": "Analyzed, designed, and maintained high-volume retail sales platforms and POS infrastructure, optimizing asynchronous relational database queries to deliver responsive views and high system reliability.",
-                "es": "Analicé, diseñé y mantuve plataformas de ventas retail de alto volumen e infraestructura POS, optimizando consultas asíncronas en bases de datos relacionales para maximizar la confiabilidad operativa.",
+                "en": "Analyzed, designed, and maintained high-volume retail sales platforms and POS infrastructure, optimizing asynchronous relational database queries to ensure responsive user views and operational stability.",
+                "es": "Analicé, diseñé y mantuve plataformas de ventas retail de alto volumen e infraestructura POS, optimizando consultas asíncronas en bases de datos relacionales para maximizar la estabilidad operativa.",
             },
         ],
     },
@@ -250,27 +253,29 @@ EXPERIENCE_BANK: list[dict[str, Any]] = [
 
 # Requisitos/skills reconocibles en JDs para matriz de evidencia + gaps honestos
 SKILL_CATALOG: list[dict[str, Any]] = [
-    {"name": "PHP / Laravel", "aliases": ["php", "laravel", "eloquent"], "owned": True, "proof": "7+ yrs across Nariño Health Institute, Nariño Gov, Proinsalud & Freelance"},
-    {"name": "Python / Django", "aliases": ["python", "django", "fastapi", "flask"], "owned": True, "proof": "Built POAE KPI platform, Proinsalud modules & e-commerce API backends"},
+    {"name": "Product Engineering & Business Ownership", "aliases": ["product engineer", "product-minded", "ownership", "end-to-end", "founding", "growth engineer", "unit economics"], "owned": True, "proof": "Owned end-to-end KPI/compliance platforms (100% adoption) & CRO checkout engineering (+45% speed)"},
+    {"name": "Python / Django", "aliases": ["python", "django", "fastapi", "flask"], "owned": True, "proof": "Built POAE KPI platform, Proinsalud modules, AI scripts & e-commerce API backends"},
+    {"name": "PHP / Laravel", "aliases": ["php", "laravel", "eloquent"], "owned": True, "proof": "7+ yrs across Nariño Health Institute, Nariño Gov, Proinsalud & Independent Consulting"},
     {"name": "JavaScript (ES6+)", "aliases": ["javascript", "es6", "ecmascript", "js"], "owned": True, "proof": "7+ yrs building responsive SPAs, checkout UX & asynchronous retail UIs"},
-    {"name": "Vue.js", "aliases": ["vue", "vuejs", "vue.js", "nuxt"], "owned": True, "proof": "Healthcare Resolution 202 platform & custom e-commerce web apps"},
     {"name": "React.js", "aliases": ["react", "reactjs", "react.js", "next.js", "nextjs"], "owned": True, "proof": "POAE Strategic KPI platform & Proinsalud modular healthcare systems"},
-    {"name": "PostgreSQL / MySQL / SQL", "aliases": ["postgresql", "postgres", "mysql", "sql", "relational database", "query optimization"], "owned": True, "proof": "55% lower latency at Proinsalud; high-concurrency PostgreSQL pipelines at Health Institute"},
+    {"name": "Vue.js", "aliases": ["vue", "vuejs", "vue.js", "nuxt"], "owned": True, "proof": "Healthcare Resolution 202 platform & custom e-commerce web apps"},
+    {"name": "PostgreSQL / MySQL / SQL", "aliases": ["postgresql", "postgres", "mysql", "sql", "relational database", "query optimization", "aurora"], "owned": True, "proof": "55% lower latency at Proinsalud; high-concurrency PostgreSQL/MySQL pipelines at Health Institute"},
+    {"name": "AWS (EC2, S3, RDS)", "aliases": ["aws", "ec2", "s3", "rds", "amazon web services", "cloud"], "owned": True, "proof": "Production deployment, storage & RDS MySQL/Aurora management across Health Institute, Nariño Gov & Consulting"},
+    {"name": "Docker & CI/Automated Testing", "aliases": ["docker", "container", "phpunit", "unit test", "ci/cd", "ci pipeline"], "owned": True, "proof": "Containerized POAE platform with Docker and implemented PHPUnit unit/integration test suites for CI"},
+    {"name": "AI Automation (ChatGPT / Claude / n8n / Make)", "aliases": ["chatgpt", "claude", "openai", "anthropic", "n8n", "make.com", "zapier", "llm", "ai automation", "workflow automation", "applied ai", "ai agent", "ai "], "owned": True, "proof": "ChatGPT & Claude API + n8n/Make pipelines for programmatic copywriting, listings & bulk pricing reviews"},
     {"name": "RESTful APIs & Integrations", "aliases": ["rest api", "restful", "api integration", "webhooks", "jwt", "api"], "owned": True, "proof": "99.9% accurate multi-channel Shopify REST API catalog sync & JWT modular systems"},
     {"name": "Shopify API & E-Commerce", "aliases": ["shopify", "shopify plus", "liquid", "e-commerce", "ecommerce", "catalog"], "owned": True, "proof": "Multi-channel Shopify sync (descriptions, pricing, variants, inventory) at 99.9% accuracy"},
     {"name": "WordPress / WooCommerce", "aliases": ["wordpress", "woocommerce"], "owned": True, "proof": "Custom WordPress/WooCommerce scaling, payment gateways & 45% speed optimization"},
-    {"name": "AI Automation (ChatGPT / Claude / n8n / Make)", "aliases": ["chatgpt", "claude", "openai", "anthropic", "n8n", "make.com", "zapier", "llm", "ai automation", "workflow automation", "ai "], "owned": True, "proof": "ChatGPT & Claude API + n8n/Make pipelines for programmatic copywriting, listings & pricing"},
     {"name": "Data Pipelines & Validation Engines", "aliases": ["data pipeline", "csv", "etl", "data validation", "analytics", "rules engine", "reporting", "kpi"], "owned": True, "proof": "250+ rules engine auditing 119 variables (>90% error drop, days-to-minutes turnaround)"},
     {"name": "Technical SEO / CRO / Payment Gateways", "aliases": ["seo", "cro", "conversion", "payment gateway", "checkout", "google ads", "search console", "indexing"], "owned": True, "proof": "Payment gateway & CRO checkout engineering, GSC SEO & Google Ads tracking (+45% speed)"},
     {"name": "Technical Leadership / Agile / Scrum", "aliases": ["tech lead", "team lead", "engineering manager", "scrum", "jira", "agile", "mentoring", "code review"], "owned": True, "proof": "Led cross-functional teams of 10 engineers & specialists at Proinsalud & Health Institute"},
     {"name": "ASP.NET MVC / FileMaker", "aliases": ["asp.net", ".net", "filemaker", "mvc"], "owned": True, "proof": "Enterprise healthcare systems at Proinsalud & Nariño Health Institute"},
     # Skills de mercado frecuentes para detectar gaps honestos
-    {"name": "TypeScript", "aliases": ["typescript"], "owned": False, "gap_note": "Strong JS (ES6+) + Vue/React foundation; ramp-up to strict TypeScript is minimal"},
-    {"name": "Node.js / Express / NestJS", "aliases": ["node.js", "nodejs", "nestjs", "express"], "owned": False, "gap_note": "Deep backend API architecture in PHP/Laravel & Python/Django transfers directly"},
-    {"name": "AWS / GCP / Cloud Infra", "aliases": ["aws", "gcp", "google cloud", "azure", "terraform"], "owned": False, "gap_note": "Production deployment & 99.9% uptime track record; clarify infra scope in interview"},
-    {"name": "Docker / Kubernetes", "aliases": ["docker", "kubernetes", "k8s"], "owned": False, "gap_note": "Familiar with modular deployment workflows; highlight CI/CD & modular migration experience"},
+    {"name": "TypeScript", "aliases": ["typescript"], "owned": False, "gap_note": "Strong JS (ES6+) + React/Vue foundation; ramp-up to strict TypeScript is minimal"},
+    {"name": "Node.js / Express / NestJS", "aliases": ["node.js", "nodejs", "nestjs", "express"], "owned": False, "gap_note": "Deep backend API architecture in Python/Django & PHP/Laravel transfers directly"},
+    {"name": "GCP / Azure / Terraform / Kubernetes", "aliases": ["gcp", "google cloud", "azure", "terraform", "kubernetes", "k8s"], "owned": False, "gap_note": "Hands-on AWS (EC2, S3, RDS) & Docker production track record; fast ramp-up to other clouds"},
     {"name": "GraphQL", "aliases": ["graphql"], "owned": False, "gap_note": "Extensive RESTful API & Shopify API architecture background"},
-    {"name": "Go / Rust / Java / Ruby", "aliases": ["golang", "rust", "spring boot", "ruby on rails"], "owned": False, "gap_note": "Primary backend stack is PHP/Laravel & Python/Django — emphasize polyglot architecture"},
+    {"name": "Go / Rust / Java / Ruby", "aliases": ["golang", "rust", "spring boot", "ruby on rails"], "owned": False, "gap_note": "Primary backend stack is Python/Django & PHP/Laravel — emphasize polyglot product execution"},
 ]
 
 STAR_STORIES = [
@@ -314,19 +319,74 @@ def _load_env_key(key: str) -> str:
     val = os.environ.get(key, "").strip()
     if val:
         return val
-    if os.path.isfile(CAREER_OPS_ENV):
-        try:
-            with open(CAREER_OPS_ENV, "r", encoding="utf-8") as fh:
-                for line in fh:
-                    stripped = line.strip()
-                    if not stripped or stripped.startswith("#") or "=" not in stripped:
-                        continue
-                    k, v = stripped.split("=", 1)
-                    if k.strip() == key:
-                        return v.strip().strip('"').strip("'")
-        except OSError:
-            pass
+    for env_path in (LOCAL_ENV_PATH, CAREER_OPS_ENV):
+        if os.path.isfile(env_path):
+            try:
+                with open(env_path, "r", encoding="utf-8") as fh:
+                    for line in fh:
+                        stripped = line.strip()
+                        if not stripped or stripped.startswith("#") or "=" not in stripped:
+                            continue
+                        k, v = stripped.split("=", 1)
+                        if k.strip() == key:
+                            cleaned = v.strip().strip('"').strip("'")
+                            if cleaned:
+                                return cleaned
+            except OSError:
+                pass
     return ""
+
+
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash",
+)
+_DEPRECATED_GEMINI_MODELS = {"gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"}
+
+
+def get_gemini_key_status() -> dict[str, Any]:
+    """Devuelve estado seguro de GEMINI_API_KEY sin exponer la clave completa."""
+    key = _load_env_key("GEMINI_API_KEY") or _load_env_key("GOOGLE_API_KEY")
+    raw_model = _load_env_key("CAREER_OPS_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL
+    model = DEFAULT_GEMINI_MODEL if raw_model in _DEPRECATED_GEMINI_MODELS else raw_model
+    if not key:
+        return {"configured": False, "masked": "", "model": model}
+    masked = f"{key[:6]}...{key[-4:]}" if len(key) > 12 else "***"
+    return {"configured": True, "masked": masked, "model": model}
+
+
+def save_gemini_api_key(api_key: str, model: str = "") -> dict[str, Any]:
+    """Guarda GEMINI_API_KEY localmente en buscaChambas/.env (archivo ignorado por git)."""
+    clean_key = (api_key or "").strip().strip('"').strip("'")
+    clean_model = (model or "").strip() or DEFAULT_GEMINI_MODEL
+    if clean_model in _DEPRECATED_GEMINI_MODELS:
+        clean_model = DEFAULT_GEMINI_MODEL
+    lines: list[str] = []
+    if os.path.isfile(LOCAL_ENV_PATH):
+        try:
+            with open(LOCAL_ENV_PATH, "r", encoding="utf-8") as fh:
+                lines = fh.readlines()
+        except OSError:
+            lines = []
+    kept = [
+        ln for ln in lines
+        if not ln.strip().startswith("GEMINI_API_KEY=")
+        and not ln.strip().startswith("CAREER_OPS_GEMINI_MODEL=")
+    ]
+    if clean_key:
+        kept.append(f"GEMINI_API_KEY={clean_key}\n")
+        kept.append(f"CAREER_OPS_GEMINI_MODEL={clean_model}\n")
+    with open(LOCAL_ENV_PATH, "w", encoding="utf-8") as fh:
+        fh.writelines(kept)
+    if clean_key:
+        os.environ["GEMINI_API_KEY"] = clean_key
+        os.environ["CAREER_OPS_GEMINI_MODEL"] = clean_model
+    else:
+        os.environ.pop("GEMINI_API_KEY", None)
+    return get_gemini_key_status()
 
 
 def _contains_alias(text_lower: str, alias: str) -> bool:
@@ -477,19 +537,21 @@ def _find_cached_job(application_key_val: str = "", apply_url: str = "") -> dict
 
 def _detect_archetype(title: str, full_text: str, track: str) -> str:
     tl = title.lower()
-    if any(k in tl for k in ("tech lead", "technical lead", "engineering manager", "staff", "architect", "lead")):
-        return "Tech Lead / Software Architect"
+    if any(k in tl for k in ("product engineer", "founding", "growth engineer")):
+        return "Senior Product & Full-Stack Engineer"
+    if any(k in tl for k in ("ai automation", "automation", "n8n", "workflow", "applied ai", "ai engineer", "ai solutions", "forward deployed", "forward-deployed")):
+        return "Applied AI & Automation Systems Engineer"
     if any(k in tl for k in ("shopify", "e-commerce", "ecommerce", "woocommerce", "wordpress", "cro")):
-        return "E-Commerce & Shopify Automation Engineer"
-    if any(k in tl for k in ("ai automation", "automation", "n8n", "workflow", "applied ai", "ai engineer")):
-        return "AI Automation & Data Pipeline Engineer"
+        return "AI Automation & E-Commerce Systems Engineer"
+    if any(k in tl for k in ("tech lead", "technical lead", "engineering manager", "staff", "architect", "lead")):
+        return "Tech Lead / Product Systems Architect"
     if any(k in tl for k in ("backend", "laravel", "php", "django", "python", "api")):
-        return "Senior Backend / API Engineer"
+        return "Senior Backend & Data Systems Engineer"
     if any(k in tl for k in ("frontend", "front-end", "react", "vue")):
-        return "Senior Frontend / Full-Stack Engineer"
+        return "Senior Product Frontend / Full-Stack Engineer"
     if track == "ecommerce":
-        return "E-Commerce Data & AI Automation Engineer"
-    return "Senior Full-Stack Software Engineer"
+        return "AI Automation & E-Commerce Systems Engineer"
+    return "Senior Product & Full-Stack Engineer"
 
 
 def _build_tailored_headline(title: str, track: str, lang: str, matched_skill_names: list[str]) -> str:
@@ -497,26 +559,43 @@ def _build_tailored_headline(title: str, track: str, lang: str, matched_skill_na
     top_tags = []
     for name in matched_skill_names:
         short = name.split("(")[0].strip()
+        if short == "Product Engineering & Business Ownership":
+            short = "Product Engineering"
+        elif short == "AI Automation":
+            short = "AI Workflows"
+        elif short == "Data Pipelines & Validation Engines":
+            short = "Data Pipelines"
+        elif short == "Technical Leadership / Agile / Scrum":
+            short = "Tech Lead"
         if short not in top_tags:
             top_tags.append(short)
         if len(top_tags) >= 3:
             break
     stack_str = " · ".join(top_tags)
+    tl = (title or "").lower()
 
     if lang == "es":
-        if track == "ecommerce":
-            base = "Ingeniero de E-Commerce, Datos y Automatización IA"
+        if any(k in tl for k in ("product", "founding", "growth")):
+            base = "Ingeniero Senior de Producto y Full-Stack (IA Aplicada)"
+        elif any(k in tl for k in ("ai ", "automation", "n8n", "workflow", "applied ai")):
+            base = "Ingeniero de Automatización IA y Sistemas Web"
+        elif track == "ecommerce":
+            base = "Ingeniero de Automatización IA y Sistemas E-Commerce"
         elif track == "hybrid":
-            base = "Ingeniero Full-Stack Senior | E-Commerce y Automatización IA"
+            base = "Ingeniero Senior de Producto Full-Stack e IA Aplicada"
         else:
-            base = "Ingeniero de Software Full-Stack Senior"
+            base = "Ingeniero Senior de Producto y Full-Stack"
     else:
-        if track == "ecommerce":
-            base = "E-Commerce Data & AI Automation Engineer"
+        if any(k in tl for k in ("product", "founding", "growth")):
+            base = "Senior Product & Full-Stack Engineer"
+        elif any(k in tl for k in ("ai ", "automation", "n8n", "workflow", "applied ai", "forward deployed")):
+            base = "Applied AI & Automation Systems Engineer"
+        elif track == "ecommerce":
+            base = "AI Automation & E-Commerce Systems Engineer"
         elif track == "hybrid":
-            base = "Senior Full-Stack & E-Commerce AI Automation Engineer"
+            base = "Senior Product, Full-Stack & AI Automation Engineer"
         else:
-            base = "Senior Full-Stack Software Engineer"
+            base = "Senior Product & Full-Stack Engineer"
 
     return f"{base} — {stack_str}" if stack_str else base
 
@@ -528,60 +607,61 @@ def _build_tailored_summary(
     lang: str,
     matched_skill_names: list[str],
 ) -> str:
-    skills_txt = ", ".join(matched_skill_names[:5]) if matched_skill_names else "PHP/Laravel, Python/Django, Vue.js, React.js, PostgreSQL, Shopify API"
+    clean_skills = [s.split("(")[0].strip() for s in matched_skill_names[:5]]
+    skills_txt = ", ".join(clean_skills) if clean_skills else "Python/Django, PHP/Laravel, React.js, Vue.js, PostgreSQL, AWS & AI Workflows"
     if lang == "es":
         if track == "ecommerce":
             return (
-                f"Ingeniero de Software, E-Commerce y Automatización IA con <strong>7+ años de experiencia</strong> "
-                f"escalando plataformas web, integraciones <strong>Shopify/WordPress</strong> y flujos con <strong>ChatGPT/Claude APIs, n8n y Make</strong>. "
-                f"Especializado en <strong>{html.escape(skills_txt)}</strong>. Trayectoria comprobada sincronizando catálogos multicanal con "
-                f"<strong>99.9% de precisión</strong>, mejorando la velocidad de carga en <strong>45%</strong> y liderando motores de auditoría de datos "
+                f"Ingeniero de Automatización IA y Sistemas E-Commerce con <strong>7+ años de experiencia</strong> "
+                f"construyendo integraciones <strong>Shopify/WordPress</strong>, APIs REST y flujos en producción con <strong>ChatGPT/Claude APIs, n8n y Make</strong>. "
+                f"Alineado con <strong>{html.escape(skills_txt)}</strong>. Resultados comprobados: sincronización de catálogos multicanal con "
+                f"<strong>99.9% de precisión</strong>, mejora de velocidad y CRO del <strong>45%</strong> y motor programático de auditoría de datos "
                 f"(250+ reglas, <strong>&gt;90% menos errores</strong>). Remoto desde Colombia (GMT-5, horario EST/CST) con inglés C1."
             )
         return (
-            f"Ingeniero de Software Full-Stack Senior con <strong>7+ años de experiencia</strong> diseñando y escalando "
-            f"plataformas web críticas, pipelines de datos de alto volumen e integraciones API en salud, gobierno y e-commerce. "
+            f"Ingeniero Senior de Producto y Full-Stack con <strong>7+ años de experiencia</strong> diseñando, escalando y liderando "
+            f"productos web de misión crítica, pipelines de datos y flujos de automatización IA sobre <strong>AWS y Docker</strong>. "
             f"Dominio en <strong>{html.escape(skills_txt)}</strong>. Liderazgo de equipos de hasta <strong>10 especialistas</strong>, "
             f"reducción de latencia en <strong>55%</strong>, <strong>99.9% de disponibilidad</strong> y recortes del <strong>70%–90%</strong> "
-            f"en tiempos y errores operativos. Remoto desde Colombia (GMT-5) con inglés C1 avanzado."
+            f"en tiempos y errores operativos. Remoto desde Colombia (GMT-5) con inglés C1 profesional."
         )
 
     if track == "ecommerce":
         return (
-            f"Data-driven E-Commerce and AI Automation Engineer with <strong>7+ years of experience</strong> building scalable web backends, "
-            f"multi-channel <strong>Shopify/WordPress</strong> integrations, and production AI workflows (<strong>ChatGPT/Claude APIs, n8n, Make</strong>). "
-            f"Aligned with <strong>{html.escape(skills_txt)}</strong>. Proven track record delivering <strong>99.9% catalog sync accuracy</strong>, "
-            f"<strong>45% faster page load speeds</strong>, and custom programmatic data audit engines (250+ rules, <strong>&gt;90% error reduction</strong>). "
-            f"Remote from Colombia (GMT-5 — direct US EST/CST overlap) with full professional English (C1)."
+            f"AI Automation &amp; E-Commerce Systems Engineer with <strong>7+ years of experience</strong> building high-impact web backends, "
+            f"multi-channel <strong>Shopify/WordPress</strong> integrations, and production AI workflows (<strong>ChatGPT/Claude APIs, n8n, Make</strong>) "
+            f"on <strong>AWS</strong>. Aligned with <strong>{html.escape(skills_txt)}</strong>. Verified business outcomes: <strong>99.9% catalog sync accuracy</strong>, "
+            f"<strong>45% faster storefront/checkout load speeds</strong>, and a 250+ function programmatic audit engine cutting data errors by <strong>&gt;90%</strong>. "
+            f"100% remote from Colombia (GMT-5 — direct US EST/CST overlap) with full professional English (C1)."
         )
     if track == "hybrid":
         return (
-            f"Senior Full-Stack &amp; AI Automation Engineer with <strong>7+ years of experience</strong> architecting mission-critical web platforms, "
-            f"e-commerce API integrations, and automated high-volume data pipelines. Core strengths aligned to this role: "
-            f"<strong>{html.escape(skills_txt)}</strong>. Proven impact leading teams of <strong>10 engineers</strong>, cutting audit errors by <strong>&gt;90%</strong>, "
-            f"achieving <strong>99.9% Shopify sync accuracy &amp; uptime</strong>, and reducing latency by <strong>55%</strong>. "
+            f"Senior Product, Full-Stack &amp; AI Automation Engineer with <strong>7+ years of experience</strong> owning end-to-end web products, "
+            f"cloud backends (<strong>AWS, Docker</strong>), LLM automation workflows (<strong>ChatGPT/Claude APIs, n8n</strong>), and e-commerce APIs. "
+            f"Core strengths aligned to this role: <strong>{html.escape(skills_txt)}</strong>. Proven impact leading teams of <strong>10 engineers</strong>, "
+            f"cutting audit errors by <strong>&gt;90%</strong>, delivering <strong>99.9% uptime &amp; sync accuracy</strong>, and reducing latency by <strong>55%</strong>. "
             f"100% remote from Colombia (GMT-5, full EST/CST overlap) with C1 English."
         )
     return (
-        f"Full-Stack Software Engineer with <strong>7+ years of experience</strong> architecting, scaling, and leading mission-critical web applications "
-        f"across healthcare, government, retail, and e-commerce. Hands-on expertise in <strong>{html.escape(skills_txt)}</strong>. "
-        f"Proven track record leading cross-functional teams of <strong>10 specialists</strong>, cutting data latency by <strong>55%</strong>, "
-        f"reducing error rates by <strong>&gt;90%</strong> via a 250-function validation engine, and maintaining <strong>99.9% system uptime</strong>. "
-        f"Remote from Colombia (GMT-5, direct EST/CST overlap) with C1 English."
+        f"Product-minded Senior Full-Stack Engineer with <strong>7+ years of experience</strong> owning end-to-end web platforms, high-volume data pipelines, "
+        f"cloud deployments (<strong>AWS EC2/S3/RDS, Docker</strong>), and AI-driven workflow automation. Hands-on expertise in "
+        f"<strong>{html.escape(skills_txt)}</strong>. Proven track record leading cross-functional teams of <strong>10 specialists</strong>, cutting data latency by <strong>55%</strong>, "
+        f"reducing operational error rates by <strong>&gt;90%</strong> via a 250-function validation engine, and sustaining <strong>99.9% uptime</strong>. "
+        f"100% remote from Colombia (GMT-5, direct US EST/CST overlap) with C1 English."
     )
 
 
 def _select_competencies(track: str, matched_skill_names: list[str], lang: str) -> list[str]:
     base_fs = [
-        "PHP / Laravel", "Python / Django", "Vue.js & React.js", "PostgreSQL & MySQL",
-        "RESTful APIs & JWT", "System Architecture", "Data Pipelines & Validation",
-        "Technical Leadership", "Query Optimization", "Agile / Scrum",
+        "Product Engineering", "Python / Django", "PHP / Laravel", "React.js & Vue.js",
+        "PostgreSQL & MySQL", "AWS (EC2/S3/RDS) & Docker", "AI Workflows (OpenAI/Claude)",
+        "RESTful APIs & JWT", "Data Pipelines & Validation", "Tech Lead & Ownership",
     ]
     base_ec = [
-        "Shopify API & Catalog Sync", "ChatGPT & Claude APIs", "n8n & Make Workflows",
-        "WordPress / WooCommerce", "Payment Gateways & CRO", "Technical SEO & Google Ads",
-        "PHP / Laravel & Django", "PostgreSQL & MySQL", "Programmatic Data Audits",
-        "Vue.js & React.js",
+        "AI Workflows (ChatGPT/Claude)", "n8n & Make Automation", "Shopify API & Catalog Sync",
+        "Python / Django & Laravel", "Payment Gateways & CRO", "Technical SEO & Analytics",
+        "PostgreSQL & MySQL", "AWS (EC2/S3/RDS)", "Programmatic Data Audits",
+        "React.js & Vue.js",
     ]
     ordered: list[str] = []
     seen_roots: set[str] = set()
@@ -612,18 +692,20 @@ def _render_cv_html(
     full_text_lower: str,
     matched_skill_names: list[str],
     summary_override: str | None = None,
+    headline_override: str | None = None,
+    bullet_overrides: dict[str, list[str]] | None = None,
 ) -> str:
     """Rellena `career-ops/templates/cv-template.html` manteniendo orden cronologico y ATS-safety."""
     with open(CAREER_OPS_TEMPLATE, "r", encoding="utf-8") as fh:
         tpl = fh.read()
 
-    headline = _build_tailored_headline(title, track, lang, matched_skill_names)
+    headline = headline_override or _build_tailored_headline(title, track, lang, matched_skill_names)
     summary_html = summary_override or _build_tailored_summary(company, title, track, lang, matched_skill_names)
     competencies = _select_competencies(track, matched_skill_names, lang)
     comp_html = "\n      ".join(f'<span class="competency-tag">{html.escape(c)}</span>' for c in competencies)
 
     # Experiencia en orden cronologico inverso estricto; dentro de cada rol priorizamos
-    # los bullets mas relevantes para el JD real.
+    # los bullets mas relevantes para el JD real (o los bullets refinados por LLM anti-invencion).
     exp_blocks: list[str] = []
     for role in EXPERIENCE_BANK:
         company_name = role["company_es"] if lang == "es" else role["company_en"]
@@ -633,16 +715,23 @@ def _render_cv_html(
         else:
             role_title = role["role_fullstack_es"] if lang == "es" else role["role_fullstack_en"]
 
-        scored_bullets = []
-        for idx, b in enumerate(role["bullets"]):
-            tag_hits = sum(1 for t in b["tags"] if t in full_text_lower)
-            track_bonus = 2 if track in b["tracks"] else 0
-            scored_bullets.append((tag_hits * 3 + track_bonus, -idx, b))
-        scored_bullets.sort(reverse=True)
-        # Mantener CV compacto <=2 paginas: hasta 3 bullets en los 2 roles recientes, 2 en los siguientes, 1 en Mercaderia
         max_b = 3 if role["id"] in {"idsn", "freelance"} else (2 if role["id"] in {"narino_gov", "proinsalud"} else 1)
-        chosen = [item[2] for item in scored_bullets[:max_b]]
-        bullets_html = "\n      ".join(f"<li>{b['es'] if lang == 'es' else b['en']}</li>" for b in chosen)
+        custom_bullets = (bullet_overrides or {}).get(role["id"])
+        if isinstance(custom_bullets, list) and custom_bullets:
+            bullets_html = "\n      ".join(
+                f"<li>{html.escape(str(item).strip())}</li>"
+                for item in custom_bullets[:max_b]
+                if isinstance(item, str) and len(item.strip()) >= 25
+            )
+        else:
+            scored_bullets = []
+            for idx, b in enumerate(role["bullets"]):
+                tag_hits = sum(1 for t in b["tags"] if t in full_text_lower)
+                track_bonus = 2 if track in b["tracks"] else 0
+                scored_bullets.append((tag_hits * 3 + track_bonus, -idx, b))
+            scored_bullets.sort(reverse=True)
+            chosen = [item[2] for item in scored_bullets[:max_b]]
+            bullets_html = "\n      ".join(f"<li>{b['es'] if lang == 'es' else b['en']}</li>" for b in chosen)
 
         exp_blocks.append(
             f'<div class="job">\n'
@@ -666,10 +755,10 @@ def _render_cv_html(
         skill_groups = [
             ("AI y Automatización", "ChatGPT API, Claude API, n8n, Make, Copywriting Programático, Motores de Reglas"),
             ("E-Commerce y Growth", "Shopify API, WordPress/WooCommerce, Pasarelas de Pago, CRO, SEO Técnico, Google Search Console, Google Ads"),
-            ("Backend y Arquitectura", "PHP, Laravel, Python, Django, ASP.NET MVC, APIs RESTful, JWT, Arquitectura Modular"),
-            ("Frontend", "JavaScript (ES6+), Vue.js, React.js, HTML5, CSS3, Bootstrap"),
+            ("Backend y Arquitectura", "Python, Django, PHP, Laravel, ASP.NET MVC, APIs RESTful, JWT, Arquitectura Modular"),
+            ("Frontend", "JavaScript (ES6+), React.js, Vue.js, HTML5, CSS3, Bootstrap"),
+            ("Cloud, DevOps y QA", "AWS (EC2, S3, RDS/Aurora), Docker, PHPUnit, Pipelines CI, Git, Jira, Scrum"),
             ("Bases de Datos y Datos", "PostgreSQL, MySQL, SQL, Optimización de Consultas, Pipelines CSV, FileMaker"),
-            ("Metodologías y Herramientas", "Git, Jira, Scrum, Liderazgo Técnico, Code Reviews"),
         ]
     else:
         edu_html = (
@@ -681,10 +770,10 @@ def _render_cv_html(
         skill_groups = [
             ("AI Tools & Automation", "ChatGPT API, Claude API, n8n, Make, Programmatic Copywriting, Automated Audit & Pricing Pipelines"),
             ("E-Commerce & Growth", "Shopify API, WordPress/WooCommerce, Payment Gateways, CRO Engineering, Multi-Channel Sync, Technical SEO, Google Search Console, Google Ads"),
-            ("Backend & Architecture", "PHP, Laravel, Python, Django, ASP.NET MVC, RESTful APIs, JWT Authentication, MVC, Modular Architecture"),
-            ("Frontend", "JavaScript (ES6+), Vue.js, React.js, HTML5, CSS3, Bootstrap"),
+            ("Backend & Architecture", "Python, Django, PHP, Laravel, ASP.NET MVC, RESTful APIs, JWT Authentication, Modular Architecture"),
+            ("Frontend", "JavaScript (ES6+), React.js, Vue.js, HTML5, CSS3, Bootstrap"),
+            ("Cloud, DevOps & Testing", "AWS (EC2, S3, RDS MySQL/Aurora), Docker, PHPUnit, CI Pipelines, Git, Jira, Scrum"),
             ("Databases & Data", "PostgreSQL, MySQL, SQL, Relational Schema Design, Query Optimization, CSV Ingestion Pipelines, FileMaker"),
-            ("Agile & Tooling", "Git, Jira, Scrum, Technical Leadership, Code Reviews"),
         ]
 
     # En track Full-Stack ponemos Backend/Frontend/Databases primero; en E-Com ponemos AI/E-Commerce primero.
@@ -917,43 +1006,103 @@ def _optional_gemini_refine(
     title: str,
     jd_text: str,
     lang: str,
+    track: str,
     base_answers: dict[str, str],
-) -> tuple[dict[str, str], bool]:
-    """Si GEMINI_API_KEY esta configurada, refina Cover Letter y Why Company con cero fabricacion."""
+) -> tuple[dict[str, str], dict[str, Any], bool]:
+    """Si GEMINI_API_KEY esta configurada, adapta CV (headline, resumen, bullets) + respuestas con cero fabricacion."""
     api_key = _load_env_key("GEMINI_API_KEY") or _load_env_key("GOOGLE_API_KEY")
-    if not api_key or len(jd_text) < 120:
-        return base_answers, False
+    if not api_key:
+        return base_answers, {}, False
 
-    model = _load_env_key("CAREER_OPS_GEMINI_MODEL") or "gemini-2.5-flash"
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    configured = _load_env_key("CAREER_OPS_GEMINI_MODEL")
+    candidates: list[str] = []
+    if configured and configured not in _DEPRECATED_GEMINI_MODELS:
+        candidates.append(configured)
+    for m in GEMINI_FALLBACK_MODELS:
+        if m not in candidates:
+            candidates.append(m)
+
+    verified_bank = {
+        r["id"]: {
+            "company": r["company_es"] if lang == "es" else r["company_en"],
+            "period": r["period_es"] if lang == "es" else r["period_en"],
+            "bullets": [re.sub(r"<[^>]+>", "", b["es"] if lang == "es" else b["en"]) for b in r["bullets"]],
+        }
+        for r in EXPERIENCE_BANK
+        if r["id"] in {"idsn", "freelance", "narino_gov", "proinsalud"}
+    }
+
+    jd_excerpt = (jd_text or "").strip()[:3400] or f"Role: {title} at {company} (track: {track})"
     prompt = (
-        f"You are career-ops, an anti-fabrication job application assistant for Andres Caicedo (Colombia GMT-5, 7+ yrs Full-Stack + E-Commerce/AI Automation).\n"
-        f"STRICT RULE: NEVER invent companies, degrees, or numbers. Use ONLY facts present in the draft below.\n"
-        f"Target company: {company}\nTarget role: {title}\nLanguage: {lang}\n"
-        f"Job Description excerpt:\n{jd_text[:2800]}\n\n"
-        f"Base draft JSON:\n{json.dumps({'cover_letter': base_answers['cover_letter'], 'why_company': base_answers['why_company'], 'linkedin_outreach': base_answers['linkedin_outreach']}, ensure_ascii=False)}\n\n"
-        f"Return ONLY valid JSON with keys: cover_letter, why_company, linkedin_outreach (<=290 chars), tailored specifically to the JD's actual domain and pain points while preserving Andres's exact verified metrics."
+        f"You are career-ops, an anti-fabrication CV & application tailoring engine for Andres Caicedo "
+        f"(Systems Engineer, 7+ yrs, Colombia GMT-5 EST/CST overlap, C1 English).\n"
+        f"STRICT ANTI-FABRICATION RULE: NEVER invent companies, tools, degrees, dates, or numbers. "
+        f"Every claim MUST come directly from the verified facts below, rephrased naturally to mirror the JD's exact domain and keywords.\n"
+        f"Target company: {company}\nTarget role: {title}\nTrack: {track}\nLanguage: {lang}\n"
+        f"Job Description excerpt:\n{jd_excerpt}\n\n"
+        f"Verified Experience Fact Bank:\n{json.dumps(verified_bank, ensure_ascii=False)}\n\n"
+        f"Base Answers Draft:\n{json.dumps({'cover_letter': base_answers['cover_letter'], 'why_company': base_answers['why_company'], 'about_me': base_answers['about_me'], 'linkedin_outreach': base_answers['linkedin_outreach']}, ensure_ascii=False)}\n\n"
+        f"Return ONLY valid JSON with these keys:\n"
+        f"- cv_headline (string, concise truthful headline mirroring the target role + top 3 matched skills, max 95 chars)\n"
+        f"- cv_summary (string, 3 crisp sentences tailored to the JD with verified metrics, plain text without HTML)\n"
+        f"- role_bullets (object with keys 'idsn' [3 strings], 'freelance' [3 strings], 'narino_gov' [2 strings], 'proinsalud' [2 strings] — each bullet tailored to emphasize JD-relevant skills strictly from that role's verified facts)\n"
+        f"- cover_letter (string, concise 3 short paragraphs addressing the company's actual domain & pain points)\n"
+        f"- why_company (string, 2-3 specific sentences)\n"
+        f"- about_me (string, 2 crisp sentences)\n"
+        f"- linkedin_outreach (string, <=285 chars, direct punchy message to founder/CTO/hiring manager)"
     )
-    try:
-        resp = httpx.post(
-            url,
-            timeout=15.0,
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"},
-            },
-        )
-        if resp.status_code == 200:
-            raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+    for model in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        try:
+            resp = httpx.post(
+                url,
+                timeout=22.0,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "temperature": 0.3,
+                        "responseMimeType": "application/json",
+                    },
+                },
+            )
+            if resp.status_code != 200:
+                continue
+            parts = resp.json()["candidates"][0]["content"]["parts"]
+            raw_text = ""
+            for part in parts:
+                if isinstance(part, dict) and part.get("text") and not part.get("thought"):
+                    raw_text = part["text"]
+                    break
+            if not raw_text:
+                raw_text = next((p.get("text", "") for p in reversed(parts) if isinstance(p, dict) and p.get("text")), "")
+            raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.I)
             parsed = json.loads(raw_text)
             updated = dict(base_answers)
-            for k in ("cover_letter", "why_company", "linkedin_outreach"):
-                if isinstance(parsed.get(k), str) and len(parsed[k].strip()) >= 40:
+            for k in ("cover_letter", "why_company", "about_me", "linkedin_outreach"):
+                if isinstance(parsed.get(k), str) and len(parsed[k].strip()) >= 35:
                     updated[k] = parsed[k].strip()[:295] if k == "linkedin_outreach" else parsed[k].strip()
-            return updated, True
-    except Exception:
-        pass
-    return base_answers, False
+
+            cv_overrides: dict[str, Any] = {}
+            if isinstance(parsed.get("cv_headline"), str) and 15 <= len(parsed["cv_headline"].strip()) <= 115:
+                cv_overrides["headline"] = parsed["cv_headline"].strip()
+            if isinstance(parsed.get("cv_summary"), str) and 80 <= len(parsed["cv_summary"].strip()) <= 750:
+                cv_overrides["summary"] = html.escape(parsed["cv_summary"].strip())
+            raw_bullets = parsed.get("role_bullets")
+            if isinstance(raw_bullets, dict):
+                clean_bullets: dict[str, list[str]] = {}
+                for rid in ("idsn", "freelance", "narino_gov", "proinsalud"):
+                    items = raw_bullets.get(rid)
+                    if isinstance(items, list):
+                        valid = [str(x).strip() for x in items if isinstance(x, str) and 30 <= len(x.strip()) <= 340]
+                        if valid:
+                            clean_bullets[rid] = valid
+                if clean_bullets:
+                    cv_overrides["bullets"] = clean_bullets
+            return updated, cv_overrides, True
+        except Exception:
+            continue
+    return base_answers, {}, False
 
 
 def _next_report_number() -> int:
@@ -1141,9 +1290,9 @@ def prepare_application(
     if track_override in {"fullstack", "ecommerce", "hybrid"}:
         track = track_override
         track_label = {
-            "fullstack": "💻 CV Full-Stack",
-            "ecommerce": "🛒 CV E-Com & IA",
-            "hybrid": "⚡ CV Híbrido",
+            "fullstack": "🚀 CV Product & Full-Stack",
+            "ecommerce": "🤖 CV AI & E-Com",
+            "hybrid": "⚡ CV Product + AI",
         }[track]
     else:
         track = auto_track
@@ -1192,9 +1341,9 @@ def prepare_application(
     scored_stars.sort(key=lambda x: x[0], reverse=True)
     top_stars = [x[1] for x in scored_stars[:3]]
 
-    # 5) Cover letter, respuestas ATS y nota LinkedIn (+ refinamiento Gemini opcional)
+    # 5) Cover letter, respuestas ATS, nota LinkedIn y adaptacion real de CV con Gemini (si hay API key)
     answers = _build_cover_letter_and_answers(company, title, track, lang, matched_skills, top_stars[0])
-    answers, used_llm = _optional_gemini_refine(company, title, jd_text, lang, answers)
+    answers, cv_overrides, used_llm = _optional_gemini_refine(company, title, jd_text, lang, track, answers)
 
     # 6) Generacion del CV PDF adaptado usando `career-ops/templates/cv-template.html`
     matched_names = [s["name"] for s in matched_skills]
@@ -1205,6 +1354,9 @@ def prepare_application(
         lang=lang,
         full_text_lower=full_text_lower,
         matched_skill_names=matched_names,
+        summary_override=cv_overrides.get("summary"),
+        headline_override=cv_overrides.get("headline"),
+        bullet_overrides=cv_overrides.get("bullets"),
     )
     os.makedirs(CAREER_OPS_OUTPUT_DIR, exist_ok=True)
     safe_stem = f"Andres-Caicedo-{_slugify(company, 22)}-{_slugify(title, 24)}-CV"
@@ -1264,6 +1416,7 @@ def prepare_application(
         "liveness": liveness,
         "knockout_warning": knockout,
         "used_llm": used_llm,
+        "llm_tailored_cv": bool(used_llm and cv_overrides),
         "matched_skills": [{"name": s["name"], "proof": s["proof"]} for s in matched_skills],
         "gap_skills": [{"name": g["name"], "note": g.get("gap_note", "")} for g in gap_skills],
         "star_stories": [{"title": s["title"], "star": s["star"]} for s in top_stars],
@@ -1546,3 +1699,77 @@ def get_pack_by_key(app_key: str) -> dict[str, Any] | None:
             return json.load(fh)
     except Exception:
         return None
+
+
+def generate_master_cvs(output_dir: str = MASTER_CVS_DIR) -> list[dict[str, str]]:
+    """Genera los 2 CVs maestros 2026 ATS-safe (1 columna, sin foto, ingles impecable, fechas exactas)."""
+    os.makedirs(output_dir, exist_ok=True)
+    specs = [
+        {
+            "stem": "Andres-Caicedo-Senior-Product-FullStack-AI-Engineer-CV",
+            "track": "fullstack",
+            "title": "Senior Product & Full-Stack Engineer",
+            "headline": "Senior Product & Full-Stack Engineer — Python · Laravel · React · AWS · AI Workflows",
+            "jd_focus": "product engineer full-stack python django laravel react vue postgresql aws docker phpunit ai automation api architecture tech lead",
+            "matched": [
+                "Product Engineering",
+                "Python / Django",
+                "PHP / Laravel",
+                "React.js",
+                "PostgreSQL / MySQL / SQL",
+                "AWS (EC2, S3, RDS)",
+                "Docker & CI/Automated Testing",
+                "AI Automation (ChatGPT / Claude / n8n / Make)",
+                "RESTful APIs & Integrations",
+            ],
+        },
+        {
+            "stem": "Andres-Caicedo-AI-Automation-Ecommerce-Systems-Engineer-CV",
+            "track": "ecommerce",
+            "title": "AI Automation & E-Commerce Systems Engineer",
+            "headline": "AI Automation & E-Commerce Systems Engineer — LLM APIs · n8n · Shopify · Python",
+            "jd_focus": "ai automation chatgpt claude openai anthropic n8n make shopify api catalog sync ecommerce cro conversion payment gateway checkout seo google ads search console performance caching",
+            "matched": [
+                "AI Automation (ChatGPT / Claude / n8n / Make)",
+                "Shopify API & E-Commerce",
+                "Technical SEO / CRO / Payment Gateways",
+                "Data Pipelines & Validation Engines",
+                "RESTful APIs & Integrations",
+                "Python / Django",
+                "PHP / Laravel",
+                "AWS (EC2, S3, RDS)",
+                "WordPress / WooCommerce",
+            ],
+        },
+    ]
+
+    generated: list[dict[str, str]] = []
+    with _PDF_LOCK:
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                for spec in specs:
+                    cv_html = _render_cv_html(
+                        company="Target Startup",
+                        title=spec["title"],
+                        track=spec["track"],
+                        lang="en",
+                        full_text_lower=spec["jd_focus"],
+                        matched_skill_names=spec["matched"],
+                        headline_override=spec["headline"],
+                    )
+                    html_path = os.path.join(output_dir, f"{spec['stem']}.html")
+                    pdf_path = os.path.join(output_dir, f"{spec['stem']}.pdf")
+                    _render_html_to_pdf(cv_html, html_path, pdf_path, browser_page=page)
+                    generated.append({
+                        "track": spec["track"],
+                        "title": spec["title"],
+                        "pdf_path": pdf_path,
+                        "html_path": html_path,
+                    })
+            finally:
+                browser.close()
+    return generated

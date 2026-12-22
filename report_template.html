@@ -712,6 +712,15 @@
             <button id="batch-career-ops-btn" class="career-ops-btn ready" style="padding:8px 14px; font-size:13px; margin-top:0;" title="Ejecuta Career-Ops (liveness + CV PDF adaptado + Cover Letter + respuestas) para las 5 mejores ofertas recientes">
                 🚀 Preparar Top 5 Recientes
             </button>
+            <button id="gemini-key-btn" type="button" class="autofill-btn" style="padding:8px 12px; font-size:12.5px;" title="Configura tu GEMINI_API_KEY de Google AI Studio para adaptar headline, resumen, bullets del CV y respuestas con IA real">
+                🔑 Gemini AI Turbo: comprobando...
+            </button>
+            <a class="autofill-btn" style="padding:8px 12px; font-size:12.5px; text-decoration:none;" href="/career-ops/master-cv/Andres-Caicedo-Senior-Product-FullStack-AI-Engineer-CV.pdf" target="_blank" rel="noopener noreferrer" title="CV Maestro 2026 ATS-safe para Startups USA (Product & Full-Stack)">
+                📄 CV Maestro Product/FS
+            </a>
+            <a class="autofill-btn" style="padding:8px 12px; font-size:12.5px; text-decoration:none;" href="/career-ops/master-cv/Andres-Caicedo-AI-Automation-Ecommerce-Systems-Engineer-CV.pdf" target="_blank" rel="noopener noreferrer" title="CV Maestro 2026 ATS-safe para AI Automation & E-Commerce">
+                📄 CV Maestro AI/E-Com
+            </a>
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#1e3a5f;cursor:pointer;">
                 <input type="checkbox" id="auto-radar-toggle"> ⏱ Auto-radar 30 min
             </label>
@@ -720,15 +729,45 @@
             </span>
         </div>
 
-        <!-- Barra Career-Ops para pegar CUALQUIER vacante externa (LinkedIn, Torre, Wellfound, DM) -->
+        <div id="gemini-key-bar" style="display:none; margin-top:10px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; gap:8px; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:12.5px; color:#0c4a6e;">✨ Gemini API Key (Google AI Studio):</strong>
+            <input id="gemini-key-input" type="password" placeholder="Pega tu AIza... (se guarda solo localmente en .env)" style="flex:1; min-width:260px; padding:6px 10px; border:1px solid #7dd3fc; border-radius:5px; font-size:12.5px;">
+            <button id="gemini-key-save" type="button" class="career-ops-btn ready" style="margin-top:0;">💾 Guardar y Activar</button>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="autofill-btn" style="text-decoration:none;">Obtener Key ↗</a>
+            <button id="gemini-key-close" type="button" class="autofill-btn">Cerrar</button>
+        </div>
+
+        <!-- Recordatorio persistente de optimizacion de perfil 2026 (sincronizado via checklist_pendientes.json) -->
+        <div id="profile-reminder-box" style="display:none; margin-top:10px; padding:10px 14px; background:#fffbeb; border:1px solid #f59e0b; border-left:4px solid #d97706; border-radius:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <strong id="profile-reminder-title" style="font-size:13px; color:#92400e;">📌 Recordatorio de ajustes clave para cerrar ofertas $4k+ USD</strong>
+                <button id="profile-reminder-toggle" type="button" class="autofill-btn" style="padding:4px 9px; font-size:11.5px;">Ocultar / Ver</button>
+            </div>
+            <div id="profile-reminder-list" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Barra Career-Ops para pegar CUALQUIER vacante externa (Indeed, LinkedIn, Torre, Wellfound, YC, DM) -->
         <div class="external-intake">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:12px;">
+                <strong style="color:#1e3a5f;">🌐 Radar LATAM Alta Conversión (copia cualquier vacante y pégala abajo):</strong>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=site%3Aboards.greenhouse.io+%28%22Colombia%22+OR+%22Latin+America%22+OR+%22LATAM%22%29+%28%22Python%22+OR+%22React%22+OR+%22Laravel%22+OR+%22Shopify%22+OR+%22AI%22%29&tbs=qdr:d">X-Ray Greenhouse LATAM (24h) ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=site%3Ajobs.ashbyhq.com+%28%22Colombia%22+OR+%22Latin+America%22+OR+%22LATAM%22%29+%28%22Product+Engineer%22+OR+%22Full+Stack%22+OR+%22Python%22+OR+%22AI%22%29&tbs=qdr:d">X-Ray Ashby LATAM (24h) ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/jobs/search/?keywords=product%20engineer%20OR%20full%20stack%20OR%20ai%20automation&location=Latin%20America&f_WT=2&f_TPR=r86400&sortBy=DD">LinkedIn LATAM (24h) ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://co.indeed.com/jobs?q=full+stack+OR+python+OR+laravel+OR+shopify+OR+ai&l=Remoto&fromage=1&sort=date">Indeed CO Remoto (24h) ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.revelo.com/">Revelo ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.onstrider.com/">Strider ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.howdy.com/">Howdy ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://arc.dev/remote-jobs">Arc.dev ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://wellfound.com/jobs">Wellfound ↗</a>
+                <a class="autofill-btn" style="text-decoration:none; padding:4px 8px; font-size:11.5px;" target="_blank" rel="noopener noreferrer" href="https://www.workatastartup.com/jobs">YC Startups ↗</a>
+            </div>
             <div class="external-intake-row">
                 <strong style="font-size:13px;color:#0e7490;">➕ Vacante externa:</strong>
-                <input id="ext-url-input" class="external-url-input" type="url" placeholder="Pega cualquier URL de LinkedIn, Greenhouse, Lever, Ashby, Torre, Wellfound...">
+                <input id="ext-url-input" class="external-url-input" type="url" placeholder="Pega cualquier URL de Indeed, LinkedIn, Greenhouse, Lever, Ashby, Torre, Wellfound...">
                 <button id="ext-toggle-jd" type="button" class="autofill-btn">📝 + Texto JD</button>
                 <button id="ext-analyze-btn" type="button" class="career-ops-btn" style="margin-top:0;">⚡ Analizar y Adaptar CV</button>
             </div>
-            <textarea id="ext-jd-input" class="external-jd-area" placeholder="Opcional: pega aquí el texto completo de la oferta (útil si el sitio pide login o es un mensaje de reclutador)..."></textarea>
+            <textarea id="ext-jd-input" class="external-jd-area" placeholder="Opcional: pega aquí el texto completo de la oferta (útil para Indeed o sitios que piden login)..."></textarea>
         </div>
 
         <!-- Pestanas principales del Command Center -->
@@ -748,10 +787,10 @@
         <div class="filters">
             <span class="filters-label">Filtrar:</span>
             <button class="filter-btn active" data-filter="all">Todos</button>
-            <button class="filter-btn" data-filter="us_market">🇺🇸 Mercado USA</button>
+            <button class="filter-btn" data-filter="us_market">🌍 Internacional (USA/EU/UK/CA)</button>
             <button class="filter-btn" data-filter="ai_top">🔥 Top Match IA</button>
-            <button class="filter-btn" data-filter="track_fullstack">💻 CV Full-Stack</button>
-            <button class="filter-btn" data-filter="track_ecommerce">🛒 CV E-Com &amp; IA</button>
+            <button class="filter-btn" data-filter="track_fullstack">🚀 CV Product &amp; FS</button>
+            <button class="filter-btn" data-filter="track_ecommerce">🤖 CV AI &amp; E-Com</button>
             <button class="filter-btn" data-filter="Empleo">Empleo formal</button>
             <button class="filter-btn" data-filter="Freelance">Freelance</button>
             <button class="filter-btn" data-filter="Marketing">Marketing / E-Com</button>
@@ -832,7 +871,7 @@
                 <td>
                     <span class="ai-badge ai-{{ item.ai_match_tier|default('explore') }}">{{ item.ai_match_badge or ((item.ai_match_score|default(0))|string ~ '% Match') }}</span>
                     <span class="track-badge track-{{ item.cv_track|default('fullstack') }}">{{ item.cv_track_label|default('💻 CV Full-Stack') }}</span>
-                    {% if item.is_us_market %}<span class="us-badge" title="Empresa de EE. UU. / salario USD / mercado remoto global-USA">🇺🇸 USA</span>{% endif %}
+                    {% if item.is_us_market %}<span class="us-badge" title="Mercado internacional (USA, Europa, UK, Canadá o Remote-First Global)">🌍 Int'l</span>{% endif %}
                     {% if item.knockout_warning %}<span class="ko-badge" title="{{ item.knockout_warning }}">⚠ Knock-Out</span>{% endif %}
                     {% if item.ai_match_reasons %}<span class="ai-reasons">{{ item.ai_match_reasons }}</span>{% endif %}
                 </td>
@@ -847,6 +886,7 @@
                     <button type="button" class="autofill-btn" data-autofill-start data-autofill-url="{{ item.autofill_url }}">Autofill</button> {% endif %}
                     <br>
                     <button type="button" class="career-ops-btn" data-career-ops-btn data-app-key="{{ item.application_key }}">⚡ Adaptar CV</button>
+                    <button type="button" class="career-ops-btn ready" data-turbo-apply-btn data-app-key="{{ item.application_key }}" title="Semi-Auto Turbo: adapta CV PDF + respuestas y abre el formulario ya rellenado con el CV adjunto (tú revisas 30s y envías)">🚀 Turbo</button>
                 </td>
                 <td>
                     <label class="complete-control" title="Guardar como finalizada y ocultar esta vacante">
@@ -915,9 +955,9 @@
                 <a id="co-open-job-link" class="autofill-btn" style="text-decoration:none;" href="#" target="_blank" rel="noopener noreferrer">🔗 Abrir Oferta</a>
                 <span style="flex:1"></span>
                 <select id="co-track-select" class="co-select" title="Perfil base del CV">
-                    <option value="fullstack">💻 CV Full-Stack</option>
-                    <option value="ecommerce">🛒 CV E-Com &amp; IA</option>
-                    <option value="hybrid">⚡ CV Híbrido</option>
+                    <option value="fullstack">🚀 CV Product &amp; Full-Stack</option>
+                    <option value="ecommerce">🤖 CV AI &amp; E-Com Systems</option>
+                    <option value="hybrid">⚡ CV Product + AI Híbrido</option>
                 </select>
                 <select id="co-lang-select" class="co-select" title="Idioma del CV y respuestas">
                     <option value="en">🇺🇸 Inglés</option>
@@ -954,7 +994,13 @@
                     <textarea id="co-salary-text" class="co-copy-text" style="min-height:44px;"></textarea>
                 </div>
                 <div class="co-copy-block">
-                    <div class="co-copy-head"><span>Mensaje LinkedIn para Reclutador / Hiring Manager (≤300 caracteres)</span><button type="button" class="autofill-btn" data-copy-target="co-linkedin-text">📋 Copiar</button></div>
+                    <div class="co-copy-head">
+                        <span>Mensaje LinkedIn para Founder / CTO / Hiring Manager (≤300 caracteres)</span>
+                        <span style="display:flex;gap:6px;">
+                            <a id="co-find-recruiter-link" href="#" target="_blank" rel="noopener noreferrer" class="autofill-btn" style="text-decoration:none;" title="Abre búsqueda en LinkedIn del CTO, Founder o Hiring Manager de esta empresa">🔍 Buscar Founder/CTO ↗</a>
+                            <button type="button" class="autofill-btn" data-copy-target="co-linkedin-text">📋 Copiar</button>
+                        </span>
+                    </div>
                     <textarea id="co-linkedin-text" class="co-copy-text" style="min-height:54px;"></textarea>
                 </div>
             </div>
@@ -997,6 +1043,8 @@
                 }
             }
 
+            var autoF5Checked = false;
+
             function checkStatus() {
                 fetch("/refresh-status", {
                         cache: "no-store"
@@ -1006,8 +1054,9 @@
                     })
                     .then(function(state) {
                         if (state.running) {
+                            autoF5Checked = true;
                             setSearching(true);
-                            setStatus("Buscando postulaciones nuevas... espera un momento.");
+                            setStatus("⚡ Buscando postulaciones nuevas en segundo plano... la tabla se recargará sola.");
                             return;
                         }
                         // Cuando termina la busqueda, el boton vuelve a estar disponible.
@@ -1024,6 +1073,17 @@
                         }
                         if (state.report_mtime) {
                             knownMtime = state.report_mtime;
+                        }
+                        // Auto-refresco inteligente al abrir la app o pulsar F5:
+                        // si el reporte tiene >3 min de antigüedad, dispara Radar Rápido automático.
+                        if (!autoF5Checked && state.report_mtime && state.server_now) {
+                            autoF5Checked = true;
+                            var ageSec = state.server_now - state.report_mtime;
+                            if (ageSec > 180) {
+                                setSearching(true);
+                                setStatus("⚡ F5 / Apertura detectada: buscando ofertas recién salidas en segundo plano...");
+                                fetch("/refresh?fast=1", { cache: "no-store" }).catch(function() {});
+                            }
                         }
                     })
                     .catch(function() {});
@@ -1430,6 +1490,7 @@
             var coTzText = document.getElementById("co-tz-text");
             var coSalaryText = document.getElementById("co-salary-text");
             var coLinkedinText = document.getElementById("co-linkedin-text");
+            var coFindRecruiterLink = document.getElementById("co-find-recruiter-link");
             var coSkillsBox = document.getElementById("co-skills-box");
             var coStarsBox = document.getElementById("co-stars-box");
 
@@ -1446,7 +1507,14 @@
             function renderPackInModal(pack) {
                 activeModalPack = pack;
                 coTitle.textContent = pack.company + " — " + pack.title;
-                coSubtitle.textContent = pack.archetype + " · PDF: " + pack.pdf_filename + (pack.used_llm ? " · ✨ LLM Turbo" : " · ⚡ Motor Local Instantáneo");
+                var llmBadge = pack.llm_tailored_cv
+                    ? " · ✨ CV + Respuestas adaptados con Gemini"
+                    : (pack.used_llm ? " · ✨ Gemini Turbo" : " · ⚡ Motor Local Instantáneo");
+                coSubtitle.textContent = pack.archetype + " · PDF: " + pack.pdf_filename + llmBadge;
+                if (coFindRecruiterLink && pack.company) {
+                    var q = encodeURIComponent(pack.company + ' (CTO OR Founder OR "Engineering Manager" OR "Head of Engineering" OR Recruiter)');
+                    coFindRecruiterLink.href = "https://www.linkedin.com/search/results/people/?keywords=" + q;
+                }
                 coMeta.innerHTML = "";
 
                 function addPill(text, cls) {
@@ -1555,6 +1623,111 @@
                 });
             });
 
+            // Semi-Auto Turbo (1 clic): adapta CV + abre modal con DM LinkedIn + lanza Autofill con PDF adjunto
+            function launchPackAutofill(row, pack) {
+                if (!pack) return;
+                if (row) {
+                    row.classList.add("autofill-started");
+                    localStorage.setItem(autofillStorageKey(row), "true");
+                    if (row.dataset.opensBrowser === "true") {
+                        window.open(pack.apply_url, "_blank", "noopener,noreferrer");
+                        setStatus("🚀 Turbo: sitio con anti-bot abierto en tu navegador. CV PDF listo y respuestas cargadas en la extensión.");
+                        return;
+                    }
+                    var targetUrl = "/autofill?url=" + encodeURIComponent(pack.apply_url) + "&pack_key=" + encodeURIComponent(pack.application_key);
+                    launchAutofillWindow(targetUrl);
+                    setStatus("🚀 Semi-Auto Turbo activo: CV PDF adaptado adjunto + formulario rellenado. Revisa en 30s, pulsa Submit y envía el DM de LinkedIn.");
+                } else if (pack.apply_url && pack.apply_url.indexOf("manual-jd.local") === -1) {
+                    launchAutofillWindow("/autofill?url=" + encodeURIComponent(pack.apply_url) + "&pack_key=" + encodeURIComponent(pack.application_key));
+                }
+            }
+
+            document.querySelectorAll("button[data-turbo-apply-btn]").forEach(function(tbtn) {
+                tbtn.addEventListener("click", function() {
+                    var row = tbtn.closest("tr[data-application-key]");
+                    if (!row) return;
+                    var key = row.getAttribute("data-application-key");
+                    if (preparedPacks[key]) {
+                        activeModalRow = row;
+                        renderPackInModal(preparedPacks[key]);
+                        launchPackAutofill(row, preparedPacks[key]);
+                        return;
+                    }
+                    requestPrepare(row, "auto", "auto", tbtn).then(function(pack) {
+                        tbtn.disabled = false;
+                        tbtn.textContent = "🚀 Turbo";
+                        if (pack) {
+                            launchPackAutofill(row, pack);
+                        }
+                    });
+                });
+            });
+
+            // Configuracion rapida de GEMINI_API_KEY desde la interfaz
+            var geminiBtn = document.getElementById("gemini-key-btn");
+            var geminiBar = document.getElementById("gemini-key-bar");
+            var geminiInput = document.getElementById("gemini-key-input");
+            var geminiSave = document.getElementById("gemini-key-save");
+            var geminiClose = document.getElementById("gemini-key-close");
+
+            function refreshGeminiStatus() {
+                if (!geminiBtn) return;
+                fetch("/career-ops/gemini-status", { cache: "no-store" })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data && data.configured) {
+                            geminiBtn.textContent = "✨ Gemini Turbo Activo (" + data.masked + ")";
+                            geminiBtn.style.borderColor = "#16a34a";
+                            geminiBtn.style.color = "#166534";
+                        } else {
+                            geminiBtn.textContent = "🔑 Activar Gemini AI Turbo";
+                            geminiBtn.style.borderColor = "#0284c7";
+                            geminiBtn.style.color = "#0369a1";
+                        }
+                    })
+                    .catch(function() {
+                        geminiBtn.textContent = "🔑 Activar Gemini AI Turbo";
+                    });
+            }
+            refreshGeminiStatus();
+
+            if (geminiBtn && geminiBar) {
+                geminiBtn.addEventListener("click", function() {
+                    geminiBar.style.display = geminiBar.style.display === "none" ? "flex" : "none";
+                    if (geminiBar.style.display === "flex" && geminiInput) geminiInput.focus();
+                });
+            }
+            if (geminiClose && geminiBar) {
+                geminiClose.addEventListener("click", function() { geminiBar.style.display = "none"; });
+            }
+            if (geminiSave && geminiInput) {
+                geminiSave.addEventListener("click", function() {
+                    var key = (geminiInput.value || "").trim();
+                    if (!key) {
+                        setStatus("Pega tu GEMINI_API_KEY de Google AI Studio (empieza por AIza...).");
+                        return;
+                    }
+                    geminiSave.disabled = true;
+                    fetch("/career-ops/gemini-key", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ api_key: key })
+                    })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data && data.ok && data.configured) {
+                            geminiInput.value = "";
+                            geminiBar.style.display = "none";
+                            refreshGeminiStatus();
+                            setStatus("✨ Gemini AI Turbo activado localmente (.env). Ahora cada CV PDF y respuesta se adapta con IA real.");
+                        } else {
+                            setStatus("No se pudo guardar la clave: " + ((data && data.error) || "error"));
+                        }
+                    })
+                    .finally(function() { geminiSave.disabled = false; });
+                });
+            }
+
             if (coRegenBtn) {
                 coRegenBtn.addEventListener("click", function() {
                     if (activeModalRow) {
@@ -1594,20 +1767,7 @@
             if (coAutofillBtn) {
                 coAutofillBtn.addEventListener("click", function() {
                     if (!activeModalPack) return;
-                    if (activeModalRow) {
-                        activeModalRow.classList.add("autofill-started");
-                        localStorage.setItem(autofillStorageKey(activeModalRow), "true");
-                        if (activeModalRow.dataset.opensBrowser === "true") {
-                            window.open(activeModalPack.apply_url, "_blank", "noopener,noreferrer");
-                            setStatus("Sitio con anti-bot abierto en tu navegador. La extensión ya tiene tus respuestas adaptadas listas.");
-                            return;
-                        }
-                        launchAutofillWindow(activeModalRow.dataset.autofillUrl);
-                        setStatus("⚡ Autofill lanzado con CV PDF adaptado adjunto + respuestas personalizadas.");
-                    } else if (activeModalPack.apply_url && activeModalPack.apply_url.indexOf("manual-jd.local") === -1) {
-                        launchAutofillWindow("/autofill?url=" + encodeURIComponent(activeModalPack.apply_url) + "&pack_key=" + encodeURIComponent(activeModalPack.application_key));
-                        setStatus("⚡ Autofill lanzado para vacante externa con CV PDF adaptado adjunto.");
-                    }
+                    launchPackAutofill(activeModalRow, activeModalPack);
                 });
             }
 
@@ -1689,6 +1849,82 @@
                             markRowPrepared(k, data.packs[k]);
                         });
                     }
+                })
+                .catch(function() {});
+
+            // Recordatorio persistente multi-equipo (LinkedIn, GitHub, TypeScript+AI, Redes Tier-1)
+            var remBox = document.getElementById("profile-reminder-box");
+            var remTitle = document.getElementById("profile-reminder-title");
+            var remList = document.getElementById("profile-reminder-list");
+            var remToggle = document.getElementById("profile-reminder-toggle");
+            var remCollapsed = false;
+
+            function renderChecklist(items) {
+                if (!remBox || !remList || !Array.isArray(items) || !items.length) return;
+                var pending = items.filter(function(it) { return !it.done; }).length;
+                remBox.style.display = "block";
+                if (pending === 0) {
+                    remBox.style.background = "#ecfdf5";
+                    remBox.style.borderColor = "#10b981";
+                    remTitle.style.color = "#065f46";
+                    remTitle.textContent = "✅ Todos los ajustes de perfil 2026 están completos (" + items.length + "/" + items.length + ")";
+                    remCollapsed = true;
+                } else {
+                    remBox.style.background = "#fffbeb";
+                    remBox.style.borderColor = "#f59e0b";
+                    remTitle.style.color = "#92400e";
+                    remTitle.textContent = "📌 Pendientes clave de perfil (" + pending + " de " + items.length + " — ver README.md):";
+                }
+                remList.style.display = remCollapsed ? "none" : "flex";
+                remList.innerHTML = "";
+                items.forEach(function(item) {
+                    var row = document.createElement("div");
+                    row.style.cssText = "display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.4;padding:6px 8px;background:#fff;border:1px solid #fde68a;border-radius:6px;";
+                    if (item.done) row.style.opacity = "0.6";
+                    var cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.checked = !!item.done;
+                    cb.style.marginTop = "3px";
+                    cb.addEventListener("change", function() {
+                        fetch("/career-ops/checklist", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: item.id, done: cb.checked })
+                        })
+                        .then(function(r) { return r.json(); })
+                        .then(function(resp) {
+                            if (resp && resp.ok && resp.items) renderChecklist(resp.items);
+                        });
+                    });
+                    var body = document.createElement("div");
+                    body.style.flex = "1";
+                    body.innerHTML = "<strong style='color:#1e293b;" + (item.done ? "text-decoration:line-through;" : "") + "'>" + item.title + "</strong><div style='color:#475569;font-size:12px;margin-top:2px;'>" + item.detail + "</div>";
+                    row.appendChild(cb);
+                    row.appendChild(body);
+                    if (item.url) {
+                        var link = document.createElement("a");
+                        link.href = item.url;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.className = "autofill-btn";
+                        link.style.cssText = "text-decoration:none;white-space:nowrap;font-size:11.5px;padding:4px 8px;";
+                        link.textContent = item.cta || "Abrir ↗";
+                        row.appendChild(link);
+                    }
+                    remList.appendChild(row);
+                });
+            }
+
+            if (remToggle) {
+                remToggle.addEventListener("click", function() {
+                    remCollapsed = !remCollapsed;
+                    if (remList) remList.style.display = remCollapsed ? "none" : "flex";
+                });
+            }
+            fetch("/career-ops/checklist", { cache: "no-store" })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data && data.ok && data.items) renderChecklist(data.items);
                 })
                 .catch(function() {});
         })();

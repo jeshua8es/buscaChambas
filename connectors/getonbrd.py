@@ -6,11 +6,15 @@ import httpx
 from connectors.base import BaseConnector, Job
 
 API_URL = "https://www.getonbrd.com/api/v0/categories/programming/jobs"
-# Categorías consultadas: programación (perfil principal) + marketing (canal Marketing).
+# Categorías reales verificadas en la API v0 de Get on Board (LatAm + Global Remoto).
 # Cada tupla: (slug_api, slug_ruta_web, url_endpoint).
 CATEGORY_URLS = (
     ("programming", "programacion", API_URL),
-    ("marketing", "marketing", "https://www.getonbrd.com/api/v0/categories/marketing/jobs"),
+    ("machine-learning-ai", "machine-learning-ai", "https://www.getonbrd.com/api/v0/categories/machine-learning-ai/jobs"),
+    ("data-science-analytics", "data-science-analytics", "https://www.getonbrd.com/api/v0/categories/data-science-analytics/jobs"),
+    ("sysadmin-devops-qa", "sysadmin-devops-qa", "https://www.getonbrd.com/api/v0/categories/sysadmin-devops-qa/jobs"),
+    ("innovation-agile", "innovation-agile", "https://www.getonbrd.com/api/v0/categories/innovation-agile/jobs"),
+    ("digital-marketing", "marketing-digital", "https://www.getonbrd.com/api/v0/categories/digital-marketing/jobs"),
 )
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
 CLOSED_STATUSES = {"closed", "expired", "inactive", "archived", "filled"}

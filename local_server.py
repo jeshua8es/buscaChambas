@@ -24,13 +24,17 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from career_ops_bridge import (
     CAREER_OPS_OUTPUT_DIR,
+    MASTER_CVS_DIR,
     analyze_external_job,
+    generate_master_cvs,
     get_active_pack,
+    get_gemini_key_status,
     get_pack_by_key,
     list_prepared_packs,
     mark_tracker_applied,
     prepare_application,
     prepare_batch_top_fresh,
+    save_gemini_api_key,
     update_tracker_status,
 )
 from db import list_pipeline_entries, mark_application_completed, update_pipeline_status
@@ -40,6 +44,7 @@ DB_PATH = os.path.join(BASE_DIR, "company_history.db")
 PROFILE_PATH = os.path.join(BASE_DIR, "fase2_autofill", "profile_data.json")
 AUTOFILL_SCRIPT = os.path.join(BASE_DIR, "fase2_autofill", "autofill.py")
 RUN_DAILY_SCRIPT = os.path.join(BASE_DIR, "run_daily.py")
+CHECKLIST_PATH = os.path.join(BASE_DIR, "checklist_pendientes.json")
 
 # Estado compartido del refresco en vivo (protegido por lock).
 _refresh_lock = threading.Lock()
@@ -201,6 +206,36 @@ class ReportHandler(SimpleHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(error)[:400]}, HTTPStatus.BAD_REQUEST)
             return
 
+        if path == "/career-ops/checklist":
+            try:
+                payload = self._read_json_body(32768)
+                item_id = str(payload.get("id", "")).strip()
+                done = bool(payload.get("done", False))
+                items = []
+                if os.path.isfile(CHECKLIST_PATH):
+                    with open(CHECKLIST_PATH, "r", encoding="utf-8") as fh:
+                        items = json.load(fh)
+                for item in items:
+                    if item.get("id") == item_id:
+                        item["done"] = done
+                with open(CHECKLIST_PATH, "w", encoding="utf-8") as fh:
+                    json.dump(items, fh, indent=2, ensure_ascii=False)
+                self._send_json({"ok": True, "items": items})
+            except Exception as error:  # noqa: BLE001
+                self._send_json({"ok": False, "error": str(error)[:300]}, HTTPStatus.BAD_REQUEST)
+            return
+
+        if path == "/career-ops/gemini-key":
+            try:
+                payload = self._read_json_body(16384)
+                api_key = str(payload.get("api_key", "")).strip()
+                model = str(payload.get("model", "")).strip()
+                status = save_gemini_api_key(api_key, model=model)
+                self._send_json({"ok": True, **status})
+            except Exception as error:  # noqa: BLE001
+                self._send_json({"ok": False, "error": str(error)[:300]}, HTTPStatus.BAD_REQUEST)
+            return
+
         if path == "/pipeline/status":
             try:
                 payload = self._read_json_body(65536)
@@ -248,7 +283,52 @@ class ReportHandler(SimpleHTTPRequestHandler):
             with _refresh_lock:
                 state = dict(_refresh_state)
             state["report_mtime"] = self._report_mtime()
+            state["server_now"] = datetime.now().timestamp()
             self._send_json(state)
+            return
+
+        # Estado de Gemini AI Turbo (clave enmascarada segura).
+        if parsed_path.path == "/career-ops/gemini-status":
+            self._send_json({"ok": True, **get_gemini_key_status()})
+            return
+
+        # Checklist persistente de ajustes de perfil (LinkedIn, GitHub, TypeScript, Redes Curadas).
+        if parsed_path.path == "/career-ops/checklist":
+            items = []
+            if os.path.isfile(CHECKLIST_PATH):
+                try:
+                    with open(CHECKLIST_PATH, "r", encoding="utf-8") as fh:
+                        items = json.load(fh)
+                except Exception:
+                    items = []
+            self._send_json({"ok": True, "items": items})
+            return
+
+        # Servir los 2 CVs Maestros 2026 desde cvs_maestros/ (auto-genera si faltan en otro equipo).
+        if parsed_path.path.startswith("/career-ops/master-cv/"):
+            raw_name = unquote(parsed_path.path[len("/career-ops/master-cv/"):])
+            safe_name = os.path.basename(raw_name)
+            if not safe_name.lower().endswith(".pdf") or safe_name != raw_name:
+                self.send_error(HTTPStatus.BAD_REQUEST, "Nombre de PDF no valido")
+                return
+            pdf_path = os.path.join(MASTER_CVS_DIR, safe_name)
+            if not os.path.isfile(pdf_path):
+                try:
+                    generate_master_cvs(MASTER_CVS_DIR)
+                except Exception as gen_err:
+                    self.send_error(HTTPStatus.INTERNAL_SERVER_ERROR, f"No se pudo generar CV Maestro: {gen_err}")
+                    return
+            if not os.path.isfile(pdf_path):
+                self.send_error(HTTPStatus.NOT_FOUND, "CV Maestro no encontrado")
+                return
+            with open(pdf_path, "rb") as fh:
+                pdf_bytes = fh.read()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/pdf")
+            self.send_header("Content-Disposition", f'inline; filename="{safe_name}"')
+            self.send_header("Content-Length", str(len(pdf_bytes)))
+            self.end_headers()
+            self.wfile.write(pdf_bytes)
             return
 
         # Lista de packs Career-Ops ya preparados (para insignias en la tabla).

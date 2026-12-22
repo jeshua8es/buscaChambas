@@ -57,7 +57,7 @@ FRESH_HOURS = float(os.environ.get("MINILOAN_FRESH_HOURS", "8"))
 MARKETING_WINDOW_HOURS = int(os.environ.get("MINILOAN_MARKETING_WINDOW_HOURS", "72"))
 
 # Conectores que no aportan vacantes de marketing (evita trabajo redundante en la segunda pasada).
-_SKIP_MARKETING_CONNECTORS = {"workana", "github", "aidevboard"}
+_SKIP_MARKETING_CONNECTORS = {"workana", "github", "aidevboard", "hn_hiring", "europe_tech"}
 
 
 def _hours_since(posted_at) -> float | None:
@@ -124,13 +124,16 @@ def _source_coverage(rows: list[dict], only_fresh: bool = False) -> list[str]:
 _FAST_RADAR_CONNECTORS = {
     "ats",
     "linkedin",
+    "hn_hiring",
+    "europe_tech",
     "remoteok",
-    "wwr",
     "himalayas",
     "getonbrd",
     "remotive",
+    "arbeitnow",
     "workingnomads",
     "jobspresso",
+    "jobicy",
 }
 
 
@@ -181,6 +184,7 @@ def _order_by_recency(rows: list[dict]) -> list[dict]:
             source=str(row.get("source") or ""),
             knockout_warning=str(row.get("knockout_warning") or ""),
             channel=str(row.get("channel") or ""),
+            is_colombia_eligible=bool(row.get("is_colombia_eligible", True)),
         )
         row["attack_priority"] = prio
         row["is_focus_target"] = is_focus
@@ -194,7 +198,21 @@ def _order_by_recency(rows: list[dict]) -> list[dict]:
             horas_val,
         )
 
-    return sorted(rows, key=_sort_key)
+    ordered = sorted(rows, key=_sort_key)
+
+    # Evitar spam de una sola empresa (p.ej. 20 vacantes idénticas por ciudad):
+    # máximo 3 filas por empresa dentro de 'Para Atacar Hoy'.
+    company_focus_counts: dict[str, int] = {}
+    for row in ordered:
+        if row.get("is_focus_target"):
+            comp = str(row.get("company") or "").strip().lower()
+            if comp and comp not in {"freelancer.com", "workana", "peopleperhour", "truelancer"}:
+                cnt = company_focus_counts.get(comp, 0)
+                if cnt >= 3:
+                    row["is_focus_target"] = False
+                else:
+                    company_focus_counts[comp] = cnt + 1
+    return ordered
 
 
 def fetch_all_jobs(hours: int, fast_only: bool = False) -> list:

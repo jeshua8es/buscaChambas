@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 from ai_matcher import evaluate_job
 from report import generate_report, open_report
-from scoring import load_curated_companies
+from scoring import is_latam_eligible, load_curated_companies
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REPORTS_DIR = os.path.join(BASE_DIR, "reports")
@@ -55,6 +55,8 @@ def main() -> None:
             salary=row.get("salary", ""),
             source=row.get("source", ""),
         )
+        if row.get("channel") != "Freelance":
+            row["is_colombia_eligible"] = is_latam_eligible(stub)
         ev = evaluate_job(
             stub,
             curated_weight=curated.get(str(row.get("company", "")).strip().lower(), 0.0),

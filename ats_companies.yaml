@@ -105,6 +105,22 @@ companies:
   - { ats: greenhouse, slug: xai, name: xAI }
   - { ats: greenhouse, slug: yotpo, name: Yotpo }
   - { ats: greenhouse, slug: zscaler, name: Zscaler }
+  # --- Greenhouse US Startups (Seed–Series B / E-Commerce / Nearshore / AI) ---
+  - { ats: greenhouse, slug: rechargepayments, name: Recharge }
+  - { ats: greenhouse, slug: triplewhale, name: Triple Whale }
+  - { ats: greenhouse, slug: postscript, name: Postscript }
+  - { ats: greenhouse, slug: shipbob, name: ShipBob }
+  - { ats: greenhouse, slug: stord, name: Stord }
+  - { ats: greenhouse, slug: drata, name: Drata }
+  - { ats: greenhouse, slug: moderntreasury, name: Modern Treasury }
+  - { ats: greenhouse, slug: customerio, name: Customer.io }
+  - { ats: greenhouse, slug: bairesdev, name: BairesDev }
+  - { ats: greenhouse, slug: andela, name: Andela }
+  - { ats: greenhouse, slug: revelo, name: Revelo }
+  - { ats: greenhouse, slug: fullstacklabs, name: FullStack Labs }
+  - { ats: greenhouse, slug: flatirons, name: Flatirons }
+  - { ats: greenhouse, slug: howdy, name: Howdy }
+  - { ats: greenhouse, slug: zapier, name: Zapier }
 
   # --- Ashby (verificados) ---
   - { ats: ashby, slug: openai, name: OpenAI }
@@ -177,6 +193,30 @@ companies:
   - { ats: ashby, slug: snowflake, name: Snowflake }
   - { ats: ashby, slug: webflow, name: Webflow }
   - { ats: ashby, slug: workos, name: WorkOS }
+  # --- Ashby Fast-Growing US Startups (Product Engineer / Applied AI / Automation / LatAm-friendly) ---
+  - { ats: ashby, slug: clay, name: Clay }
+  - { ats: ashby, slug: gumloop, name: Gumloop }
+  - { ats: ashby, slug: lindy, name: Lindy }
+  - { ats: ashby, slug: relevanceai, name: Relevance AI }
+  - { ats: ashby, slug: browserbase, name: Browserbase }
+  - { ats: ashby, slug: e2b, name: E2B }
+  - { ats: ashby, slug: trigger, name: Trigger.dev }
+  - { ats: ashby, slug: cal, name: Cal.com }
+  - { ats: ashby, slug: dub, name: Dub.co }
+  - { ats: ashby, slug: vapi, name: Vapi }
+  - { ats: ashby, slug: livekit, name: LiveKit }
+  - { ats: ashby, slug: stainless, name: Stainless }
+  - { ats: ashby, slug: loops, name: Loops }
+  - { ats: ashby, slug: skio, name: Skio }
+  - { ats: ashby, slug: okendo, name: Okendo }
+  - { ats: ashby, slug: retellai, name: Retell AI }
+  - { ats: ashby, slug: crewai, name: CrewAI }
+  - { ats: ashby, slug: mastra, name: Mastra }
+  - { ats: ashby, slug: composio, name: Composio }
+  - { ats: ashby, slug: lovable, name: Lovable }
+  - { ats: ashby, slug: vercel, name: Vercel }
+  - { ats: ashby, slug: stripe, name: Stripe }
+  - { ats: ashby, slug: remote, name: Remote }
 
   # --- Lever (verificados) ---
   - { ats: lever, slug: toptal, name: Toptal }
@@ -204,3 +244,39 @@ companies:
   - { ats: smartrecruiters, slug: Experian, name: Experian }
   - { ats: smartrecruiters, slug: Devoteam, name: Devoteam }
   - { ats: smartrecruiters, slug: BoschGroup, name: Bosch }
+  # --- Global / Europe / UK / Canada / LATAM Remote-First Leaders ---
+  - { ats: greenhouse, slug: automattic, name: Automattic }
+  - { ats: greenhouse, slug: hotjar, name: Hotjar }
+  - { ats: greenhouse, slug: typeform, name: Typeform }
+  - { ats: greenhouse, slug: factorialhr, name: Factorial }
+  - { ats: greenhouse, slug: cabify, name: Cabify }
+  - { ats: greenhouse, slug: tiendanube, name: Tiendanube }
+  - { ats: greenhouse, slug: clip, name: Clip }
+  - { ats: greenhouse, slug: belvo, name: Belvo }
+  - { ats: greenhouse, slug: dlocal, name: dLocal }
+  - { ats: greenhouse, slug: pomelo, name: Pomelo }
+  - { ats: greenhouse, slug: vtex, name: VTEX }
+  - { ats: greenhouse, slug: checkoutcom, name: Checkout.com }
+  - { ats: greenhouse, slug: adyen, name: Adyen }
+  - { ats: greenhouse, slug: mollie, name: Mollie }
+  - { ats: greenhouse, slug: personio, name: Personio }
+  - { ats: greenhouse, slug: n26, name: N26 }
+  - { ats: greenhouse, slug: monzo, name: Monzo }
+  - { ats: greenhouse, slug: revolut, name: Revolut }
+  - { ats: lever, slug: rappi, name: Rappi }
+  - { ats: lever, slug: kushki, name: Kushki }
+  - { ats: lever, slug: konfio, name: Konfio }
+  - { ats: lever, slug: klar, name: Klar }
+  - { ats: lever, slug: clevertech, name: Clevertech }
+  - { ats: ashby, slug: buffer, name: Buffer }
+  - { ats: ashby, slug: doist, name: Doist }
+  - { ats: ashby, slug: strider, name: Strider }
+  - { ats: ashby, slug: proxify, name: Proxify }
+  - { ats: workable, slug: proxify, name: Proxify }
+  - { ats: workable, slug: flatirons, name: Flatirons }
+  - { ats: workable, slug: x-team, name: X-Team }
+  # --- Live-verified high-conversion Colombia/LATAM nearshore & AI startups ---
+  - { ats: ashby, slug: mimica, name: Mimica }
+  - { ats: ashby, slug: wagmo, name: Wagmo }
+  - { ats: ashby, slug: terminal, name: Terminal }
+  - { ats: workable, slug: stackbuilders, name: Stack Builders }

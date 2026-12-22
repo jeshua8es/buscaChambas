@@ -7,8 +7,8 @@ from connectors.base import BaseConnector, Job
 
 API_URL = "https://remotive.com/api/remote-jobs"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
-# Categorías consultadas: desarrollo (perfil principal) + marketing (canal Marketing).
-CATEGORIES = ("software-dev", "marketing")
+# Categorías consultadas: desarrollo, datos/IA, producto, devops y marketing.
+CATEGORIES = ("software-dev", "data", "devops-sysadmin", "product", "marketing")
 
 
 class RemotiveConnector(BaseConnector):
@@ -18,7 +18,10 @@ class RemotiveConnector(BaseConnector):
 
     def fetch_jobs(self, hours: int = 24) -> list[Job]:
         try:
-            cutoff = self.now_utc() - timedelta(hours=hours)
+            # La API pública gratuita de Remotive tiene un desfase de ~48-72h en su feed,
+            # por eso ampliamos la ventana mínima a 120h para no devolver siempre 0 ofertas.
+            effective_hours = max(hours, 120)
+            cutoff = self.now_utc() - timedelta(hours=effective_hours)
             jobs_by_id: dict[str, Job] = {}
 
             for category in CATEGORIES:

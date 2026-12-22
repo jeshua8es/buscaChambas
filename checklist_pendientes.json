@@ -1,0 +1,34 @@
+[
+  {
+    "id": "linkedin_sync",
+    "title": "Alinear LinkedIn con tus nuevos CVs 2026 (titular + fechas exactas)",
+    "detail": "Cambia el titular a: 'Senior Product & Full-Stack Engineer | Python · React · Laravel · AWS | AI Workflows & E-Commerce Automation'. Unifica fechas exactas (IDSN Jan 2024–Dec 2026, Independent Consulting Jan 2022–Nov 2026, Gobernación Contract Jan 2023–Jun 2024, Proinsalud Dec 2021–Mar 2024, Mercadería Oct 2019–Aug 2021) y quita errores de inglés.",
+    "url": "https://www.linkedin.com/in/andres-caicedo-347170221/",
+    "cta": "Abrir mi LinkedIn ↗",
+    "done": false
+  },
+  {
+    "id": "github_pins",
+    "title": "Fijar (Pin) 2–3 repos estrella en GitHub con README + capturas",
+    "detail": "Fija 2–3 repositorios en github.com/jeshua8es con diagrama de arquitectura, métricas y capturas. Incluye este proyecto (buscaChambas: Gemini API + Playwright + ATS scoring) como prueba real de Product & Applied AI Engineering.",
+    "url": "https://github.com/jeshua8es",
+    "cta": "Abrir mi GitHub ↗",
+    "done": false
+  },
+  {
+    "id": "ts_ai_demo",
+    "title": "Publicar 1 demo corto en TypeScript + React/Next.js + FastAPI + LLM API",
+    "detail": "TypeScript aparece en ~60% de startups USA de $4k–$8k/mes. Un proyecto pequeño y bien documentado (TypeScript + React/Next.js + Python FastAPI + Claude/OpenAI API) cierra ese gap técnico en entrevistas.",
+    "url": "https://github.com/new",
+    "cta": "Crear repo demo ↗",
+    "done": false
+  },
+  {
+    "id": "vetted_networks",
+    "title": "Registrarte 1 vez con tus CVs Maestros en redes curadas Tier-1 LATAM",
+    "detail": "Sube tus 2 CVs Maestros 2026 (1 columna, sin foto) en las redes de mayor conversión en Colombia para startups USA ($4k–$8k/mes): Revelo, Lemon.io, Strider, Howdy, Arc.dev, Terminal y Wellfound.",
+    "url": "https://www.revelo.com/",
+    "cta": "Abrir Revelo ↗",
+    "done": false
+  }
+]
